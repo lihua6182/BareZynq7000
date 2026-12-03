@@ -5,6 +5,16 @@ The .hex carries the XIP addresses inside the QSPI linear window, so J-Link's
 QSPI flash algorithm programs the device directly.  After programming the image
 is read back and compared against the .hex, because J-Link Commander keeps
 running after a failed command and its exit code does not report failures.
+
+The board is then reset so it re-runs the BootROM and boots the new image.  The
+J-Link RESET line is wired to the Zynq PS_POR_B, so pulling it is a real POR:
+
+  --reset pin  pulse the probe RESET line, then release the core (default)
+  --reset ps   write slcr.PSS_RST_CTRL instead, for when no RESET wire is fitted
+  --reset none leave the board halted
+
+`--reset-only` skips programming and just does the reset, so a task that flashes
+with probe-rs can chain: probe-rs download ... && py tools/flash_qspi.py --reset-only
 """
 
 import argparse
@@ -15,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from typing import NoReturn
 
 DEVICE = "XC7Z010"
@@ -24,6 +35,17 @@ QSPI_WINDOW = 16 * 1024 * 1024
 # J-Link asks for the chain position on stdin and eats the scripted commands.
 JTAG_CONF = "6,1"
 JLINK_ERRORS = ("Error occurred", "Could not", "Failed to")
+
+# Reset via the JTAG RESET pin.  The reset also resets the PS TAP, so the same
+# session's JTAG is dead right after it: release the core in a second session.
+RESET_PIN_CMDS = ("r",)
+RESET_GO_CMDS = ("g",)
+# Reset via slcr.PSS_RST_CTRL: unlock the SLCR, make sure both A9 cores are NOT
+# parked in reset (a leftover A9_CPU_RST_CTRL=0xF keeps the BootROM from ever
+# running: the CPU comes up "not halted" but executes nothing), then reset the
+# PS.  The PS disappears as soon as the last write lands, so J-Link reports a
+# failure and this step has to run leniently.
+PS_RESET_CMDS = ("h", "w4 0xF8000008 0xDF0D", "w4 0xF8000240 0x0", "w4 0xF8000200 0x1")
 
 
 def fail(msg: str) -> NoReturn:
@@ -98,17 +120,6 @@ def build_commands(image_path: str, dump_path: str, lo: int, hi: int, write: boo
     return cmds
 
 
-def restart(jlink: str, speed: int) -> None:
-    """Soft-reset the PS so the freshly programmed image starts.
-
-    slcr.PSS_RST_CTRL = 1 resets the PS as soon as the write lands, so the AP
-    transaction (and anything after it) can report "Failed to write memory".
-    That is expected here and must not fail the run.
-    """
-    run_jlink(jlink, speed, ["w4 0xF8000008 0xDF0D", "w4 0xF8000240 0xF",
-                             "w4 0xF8000200 0x1", "qc"], strict=False)
-
-
 def run_jlink(jlink: str, speed: int, cmds: list[str], strict: bool = True) -> str:
     fd, script = tempfile.mkstemp(suffix=".jl", text=True)
     try:
@@ -126,7 +137,7 @@ def run_jlink(jlink: str, speed: int, cmds: list[str], strict: bool = True) -> s
     problems = [marker for marker in JLINK_ERRORS if marker in output]
     if not strict:
         if problems:
-            print(f"flash_qspi.py: note: '{problems[0]}' (expected during the reset)")
+            print(f"flash_qspi.py: note: '{problems[0]}' (expected while the reset lands)")
         return output
     if problems:
         print(output)
@@ -135,6 +146,21 @@ def run_jlink(jlink: str, speed: int, cmds: list[str], strict: bool = True) -> s
         print(output)
         fail(f"J-Link exited with {result.returncode}")
     return output
+
+
+def reset_target(jlink: str, speed: int, mode: str) -> None:
+    """Restart the PS so the BootROM boots the freshly programmed image."""
+    if mode == "none":
+        print("flash_qspi.py: board left halted; power-cycle it to boot the new image")
+        return
+    if mode == "pin":
+        print("flash_qspi.py: resetting through the probe RESET line (PS_POR_B)")
+        run_jlink(jlink, speed, [*RESET_PIN_CMDS, "qc"], strict=False)
+        time.sleep(0.3)
+        run_jlink(jlink, speed, [*RESET_GO_CMDS, "qc"], strict=False)
+        return
+    print("flash_qspi.py: resetting through slcr.PSS_RST_CTRL")
+    run_jlink(jlink, speed, [*PS_RESET_CMDS, "qc"], strict=False)
 
 
 def verify(dump_path: str, image: dict[int, int], lo: int, hi: int) -> None:
@@ -154,16 +180,28 @@ def verify(dump_path: str, image: dict[int, int], lo: int, hi: int) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(
         description="Flash a boot image to QSPI through SEGGER J-Link Commander.")
-    ap.add_argument("hexfile", help="image to flash (.hex)")
+    ap.add_argument("hexfile", nargs="?", help="image to flash (.hex)")
     ap.add_argument("--jlink", help="path to JLink.exe (default: auto-detect)")
     ap.add_argument("--speed", type=int, default=4000, help="JTAG speed in kHz (default: 4000)")
     ap.add_argument("--verify-only", action="store_true",
                     help="read the flash back and compare, without programming")
+    ap.add_argument("--reset-only", action="store_true",
+                    help="only reset the board (POR + run), leave the flash untouched")
+    ap.add_argument("--reset", choices=("pin", "ps", "none"), default="pin",
+                    help="reset after programming (default: pin); "
+                         "pin = pulse the probe RESET line to PS_POR_B, "
+                         "ps = slcr.PSS_RST_CTRL software PS reset, "
+                         "none = leave the board halted")
     args = ap.parse_args()
 
+    jlink = find_jlink(args.jlink)
+    if args.reset_only:
+        reset_target(jlink, args.speed, args.reset)
+        return
+    if not args.hexfile:
+        fail("no image given (or use --reset-only to just reset the board)")
     if not os.path.isfile(args.hexfile):
         fail(f"image not found: {args.hexfile}")
-    jlink = find_jlink(args.jlink)
     image = load_hex(args.hexfile)
     lo, hi = image_range(image)
 
@@ -179,7 +217,7 @@ def main() -> None:
         run_jlink(jlink, args.speed, cmds)
         verify(dump_path, image, lo, hi)
         if not args.verify_only:
-            restart(jlink, args.speed)
+            reset_target(jlink, args.speed, args.reset)
     finally:
         if os.path.exists(dump_path):
             os.unlink(dump_path)
