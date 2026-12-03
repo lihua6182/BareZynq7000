@@ -1,5 +1,0 @@
-BasedOnStyle: Microsoft
-AlignConsecutiveMacros: true
-BreakBeforeBraces: Allman
-ColumnLimit: 120
-IndentWidth: 4
