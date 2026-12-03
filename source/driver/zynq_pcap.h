@@ -6,8 +6,7 @@
 
 #include "zynq_soc.h"
 
-enum pcap_status
-{
+enum pcap_status {
     PCAP_OK = 0,
     PCAP_ERR_NO_POWER,
     PCAP_ERR_NOT_RESET,
@@ -23,27 +22,16 @@ enum pcap_status
 #define PCAP_LVL_ALL      (0xFU)
 
 void pcap_lvl_set(uint32_t value);
-
 uint32_t pcap_lvl_get(void);
-
 void pcap_lvl_off(void);
-
 void pcap_lvl_ps_to_pl(void);
-
 void pcap_lvl_all(void);
-
 bool pcap_is_powered(void);
-
 bool pcap_is_ready(void);
-
 bool pcap_is_done(void);
-
 void pcap_open(void);
-
 enum pcap_status pcap_start(void);
-
-enum pcap_status pcap_send_block(const void *src, uint32_t words);
-
+enum pcap_status pcap_send_block(const void* src, uint32_t words);
 enum pcap_status pcap_wait_pl_done(void);
 
 #endif

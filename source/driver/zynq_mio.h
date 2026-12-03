@@ -566,53 +566,30 @@
 #define MIO53_SWDT0    MIO_FN_SWDT
 
 void mio_enable_clock(void);
-
 void mio_disable_clock(void);
-
 int mio_direction_output(uint32_t pin, int value);
-
 int mio_direction_input(uint32_t pin);
-
 bool mio_is_output(uint32_t pin);
-
 bool mio_is_driver_enabled(uint32_t pin);
-
 void mio_enable_driver(uint32_t pin);
-
 void mio_disable_driver(uint32_t pin);
-
 void mio_set_value(uint32_t pin, int value);
-
 void mio_set_high(uint32_t pin);
-
 void mio_set_low(uint32_t pin);
-
 void mio_toggle(uint32_t pin);
-
 int mio_get_output_latch(uint32_t pin);
-
 int mio_get_value(uint32_t pin);
-
 void mio_irq_enable(uint32_t pin);
-
 void mio_irq_disable(uint32_t pin);
-
 bool mio_irq_enabled(uint32_t pin);
-
 bool mio_irq_pending(uint32_t pin);
-
 void mio_irq_clear(uint32_t pin);
-
 void mio_set_irq_type(uint32_t pin, uint32_t type);
-
 int mio_set_function(uint32_t pad, uint32_t fn);
-
 int mio_enable_pull_up(uint32_t pad);
 int mio_disable_pull_up(uint32_t pad);
-
 int mio_enable_receiver(uint32_t pad);
 int mio_disable_receiver(uint32_t pad);
-
 int mio_set_slew_fast(uint32_t pad);
 int mio_set_slew_slow(uint32_t pad);
 
