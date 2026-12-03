@@ -2,8 +2,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Convert Bitstream",
-            "detail": "将比特流打包为 ZBLZ 压缩 C 数组",
+            "label": "Bitstream",
             "type": "shell",
             "command": "py \"tools/convert_bitstream.py\" \"${input:bitstreamBin}\" \"source/board/board_pl_bitstream.c\" \"source/board/board_pl_bitstream.h\"",
             "options": {
@@ -27,9 +26,9 @@
             "problemMatcher": []
         },
         {
-            "label": "Flash QSPI",
+            "label": "Flash",
             "type": "shell",
-            "command": "py \"tools/flash_qspi.py\" \"${input:flashHex}\"",
+            "command": "probe-rs download --chip X7Z --protocol jtag --speed 10000 --binary-format hex \"${input:flashHex}\" && py \"tools/flash_qspi.py\" --reset-only --reset ps",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "shell": {
@@ -49,14 +48,78 @@
                 "clear": true
             },
             "problemMatcher": []
+        },
+        {
+            "label": "Reset",
+            "type": "shell",
+            "command": "py \"tools/flash_qspi.py\" --reset-only --reset ps",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": [
+                        "/d",
+                        "/c"
+                    ]
+                }
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "RTT",
+            "type": "shell",
+            "command": "probe-rs attach --chip X7Z --protocol jtag --speed 10000 \"${input:elfFile}\"",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": [
+                        "/d",
+                        "/c"
+                    ]
+                }
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": []
         }
     ],
     "inputs": [
         {
             "id": "bitstreamBin",
             "type": "promptString",
-            "description": "输入比特流",
+            "description": "选择比特流文件",
             "default": "source/board/bitstream.bin"
+        },
+        {
+            "id": "elfFile",
+            "type": "pickString",
+            "description": "选择固件ELF",
+            "options": [
+                "build/release/source/app/app.elf",
+                "build/debug/source/app/app.elf",
+                "build/release/source/example/dfu_bootloader/dfu_bootloader.elf",
+                "build/debug/source/example/dfu_bootloader/dfu_bootloader.elf",
+                "build/release/source/example/dfu_app/dfu_app.elf",
+                "build/debug/source/example/dfu_app/dfu_app.elf",
+                "build/release/source/example/usb_cdc_speed_test/usb_cdc_speed_test.elf",
+                "build/debug/source/example/usb_cdc_speed_test/usb_cdc_speed_test.elf"
+            ],
+            "default": "build/release/source/app/app.elf"
         },
         {
             "id": "flashHex",
@@ -65,6 +128,10 @@
             "options": [
                 "build/release/source/app/app.hex",
                 "build/debug/source/app/app.hex",
+                "build/release/source/example/dfu_bootloader/dfu_bootloader.hex",
+                "build/debug/source/example/dfu_bootloader/dfu_bootloader.hex",
+                "build/release/source/example/dfu_app/dfu_app.hex",
+                "build/debug/source/example/dfu_app/dfu_app.hex",
                 "build/release/source/example/usb_cdc_speed_test/usb_cdc_speed_test.hex",
                 "build/debug/source/example/usb_cdc_speed_test/usb_cdc_speed_test.hex"
             ],
