@@ -6,6 +6,7 @@
 #ifndef USB_MEMPOOL_H
 #define USB_MEMPOOL_H
 
+#include "usb_config.h"
 #include "usb_osal.h"
 #include "usb_ringbuffer.h"
 

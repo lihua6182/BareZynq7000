@@ -9,6 +9,8 @@
 #ifndef HPM_USB_H
 #define HPM_USB_H
 
+#include <stdint.h>
+
 #define __R volatile const /* Define "read-only" permission */
 #define __RW volatile      /* Define "read-write" permission */
 #define __W volatile       /* Define "write-only" permission */

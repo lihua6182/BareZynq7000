@@ -6,6 +6,11 @@
 #ifndef USB_CDC_H
 #define USB_CDC_H
 
+#include <stdint.h>
+
+#include "usb_def.h"
+#include "usb_util.h"
+
 /*------------------------------------------------------------------------------
  *      Definitions  based on usbcdc11.pdf (www.usb.org)
  *----------------------------------------------------------------------------*/

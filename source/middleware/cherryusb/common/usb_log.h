@@ -6,7 +6,10 @@
 #ifndef USB_LOG_H
 #define USB_LOG_H
 
+#include <stdint.h>
 #include <stdio.h>
+
+#include "usb_config.h"
 
 /* DEBUG level */
 #define USB_DBG_ERROR   0

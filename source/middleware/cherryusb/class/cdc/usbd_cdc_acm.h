@@ -6,7 +6,10 @@
 #ifndef USBD_CDC_ACM_H
 #define USBD_CDC_ACM_H
 
+#include <stdbool.h>
+
 #include "usb_cdc.h"
+#include "usbd_core.h"
 
 #ifdef __cplusplus
 extern "C" {

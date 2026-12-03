@@ -8,6 +8,9 @@
 
 #include <stdint.h>
 
+#include "usb_config.h"
+#include "usb_def.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif

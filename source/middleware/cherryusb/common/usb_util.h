@@ -6,6 +6,10 @@
 #ifndef USB_UTIL_H
 #define USB_UTIL_H
 
+#include <stdint.h>
+
+#include "usb_config.h"
+
 #if defined(__CC_ARM)
 #ifndef __USED
 #define __USED __attribute__((used))

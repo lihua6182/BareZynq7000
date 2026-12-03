@@ -6,6 +6,11 @@
 #ifndef USB_DCACHE_H
 #define USB_DCACHE_H
 
+#include <stddef.h>
+#include <stdint.h>
+
+#include "usb_config.h"
+
 #ifdef CONFIG_USB_DCACHE_ENABLE
 #if CONFIG_USB_ALIGN_SIZE % 32
 #error "CONFIG_USB_ALIGN_SIZE must be multiple of 32"
