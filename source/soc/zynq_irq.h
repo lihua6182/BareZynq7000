@@ -7,8 +7,7 @@ typedef void (*irq_handler_t)(void);
 
 #define IRQ_ID_COUNT (96U)
 
-enum irqn
-{
+enum irqn {
     sgi0_irq = 0,
     sgi1_irq = 1,
     sgi2_irq = 2,

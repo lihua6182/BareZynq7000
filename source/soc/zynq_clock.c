@@ -1,65 +1,58 @@
 #include "zynq_clock.h"
 
-static uint32_t pll_freq_from_ctrl(uint32_t ctrl)
-{
+static uint32_t pll_freq_from_ctrl(uint32_t ctrl) {
     uint32_t fdiv = (ctrl >> 12) & 0x7FU;
 
-    if (fdiv == 0U || (ctrl & (1U << 4)) != 0U)
-    {
+    if (fdiv == 0U || (ctrl & (1U << 4)) != 0U) {
         return PS_CLK_HZ;
     }
     return (uint32_t)((uint64_t)PS_CLK_HZ * (uint64_t)fdiv);
 }
 
-static uint32_t periph_src_freq(uint32_t srcsel, const struct clock_freqs *freqs)
-{
-    switch (srcsel)
-    {
-    case 2U:
-        return freqs->arm_pll;
-    case 3U:
-        return freqs->ddr_pll;
-    default:
-        return freqs->io_pll;
+static uint32_t periph_src_freq(uint32_t srcsel,
+                                const struct clock_freqs* freqs) {
+    switch (srcsel) {
+        case 2U:
+            return freqs->arm_pll;
+        case 3U:
+            return freqs->ddr_pll;
+        default:
+            return freqs->io_pll;
     }
 }
 
-static uint32_t cpu_src_freq(uint32_t srcsel, const struct clock_freqs *freqs)
-{
-    switch (srcsel)
-    {
-    case 2U:
-        return freqs->ddr_pll;
-    case 3U:
-        return freqs->io_pll;
-    default:
-        return freqs->arm_pll;
+static uint32_t cpu_src_freq(uint32_t srcsel, const struct clock_freqs* freqs) {
+    switch (srcsel) {
+        case 2U:
+            return freqs->ddr_pll;
+        case 3U:
+            return freqs->io_pll;
+        default:
+            return freqs->arm_pll;
     }
 }
 
-static uint32_t divisor_from_field(uint32_t ctrl, uint32_t shift)
-{
+static uint32_t divisor_from_field(uint32_t ctrl, uint32_t shift) {
     uint32_t divisor = (ctrl >> shift) & 0x3FU;
 
     return (divisor != 0U) ? divisor : 1U;
 }
 
-static uint32_t periph_ref_freq(uint32_t ctrl, const struct clock_freqs *freqs)
-{
+static uint32_t periph_ref_freq(uint32_t ctrl,
+                                const struct clock_freqs* freqs) {
     uint32_t src = periph_src_freq((ctrl >> 4) & 0x3U, freqs);
 
     return src / divisor_from_field(ctrl, 8U);
 }
 
-static uint32_t periph_ref_freq_cascaded(uint32_t ctrl, const struct clock_freqs *freqs)
-{
+static uint32_t periph_ref_freq_cascaded(uint32_t ctrl,
+                                         const struct clock_freqs* freqs) {
     uint32_t src = periph_src_freq((ctrl >> 4) & 0x3U, freqs);
 
     return src / divisor_from_field(ctrl, 8U) / divisor_from_field(ctrl, 20U);
 }
 
-void clock_freqs_get(struct clock_freqs *freqs)
-{
+void clock_freqs_get(struct clock_freqs* freqs) {
     uint32_t ctrl;
     uint32_t ratio_621;
 
@@ -69,7 +62,8 @@ void clock_freqs_get(struct clock_freqs *freqs)
     freqs->io_pll = pll_freq_from_ctrl(slcr->io_pll_ctrl);
 
     ctrl = slcr->arm_clk_ctrl;
-    freqs->cpu = cpu_src_freq((ctrl >> 4) & 0x3U, freqs) / divisor_from_field(ctrl, 8U);
+    freqs->cpu =
+        cpu_src_freq((ctrl >> 4) & 0x3U, freqs) / divisor_from_field(ctrl, 8U);
 
     ratio_621 = slcr->clk_621_true & 1U;
     freqs->cpu_6x4x = freqs->cpu;
@@ -99,29 +93,28 @@ void clock_freqs_get(struct clock_freqs *freqs)
     freqs->smc_ref = freqs->cpu_1x;
 }
 
-static volatile uint32_t *fclk_reg(uint32_t fclk)
-{
-    switch (fclk)
-    {
-    case 0U:
-        return &slcr->fpga0_clk_ctrl;
-    case 1U:
-        return &slcr->fpga1_clk_ctrl;
-    case 2U:
-        return &slcr->fpga2_clk_ctrl;
-    default:
-        return &slcr->fpga3_clk_ctrl;
+static volatile uint32_t* fclk_reg(uint32_t fclk) {
+    switch (fclk) {
+        case 0U:
+            return &slcr->fpga0_clk_ctrl;
+        case 1U:
+            return &slcr->fpga1_clk_ctrl;
+        case 2U:
+            return &slcr->fpga2_clk_ctrl;
+        default:
+            return &slcr->fpga3_clk_ctrl;
     }
 }
 
-bool clock_fclk_config(enum fclk fclk, enum fclk_src src, uint32_t div0, uint32_t div1, bool enable)
-{
-    volatile uint32_t *clk_ctrl;
+bool clock_fclk_config(enum fclk fclk, enum fclk_src src, uint32_t div0,
+                       uint32_t div1, bool enable) {
+    volatile uint32_t* clk_ctrl;
     uint32_t value;
 
-    if (((uint32_t)fclk > 3U) || ((src != fclk_src_io) && (src != fclk_src_arm) && (src != fclk_src_ddr)) ||
-        (div0 == 0U) || (div0 > 63U) || (div1 == 0U) || (div1 > 63U))
-    {
+    if (((uint32_t)fclk > 3U) ||
+        ((src != fclk_src_io) && (src != fclk_src_arm) &&
+         (src != fclk_src_ddr)) ||
+        (div0 == 0U) || (div0 > 63U) || (div1 == 0U) || (div1 > 63U)) {
         return false;
     }
 
@@ -129,46 +122,41 @@ bool clock_fclk_config(enum fclk fclk, enum fclk_src src, uint32_t div0, uint32_
 
     slcr->unlock = SLCR_UNLOCK_KEY;
     value = *clk_ctrl & ~((0x3FU << 8) | (0x3FU << 20) | (0x3U << 4) | 0x1U);
-    value |= (div0 << 8) | (div1 << 20) | ((uint32_t)src << 4) | (enable ? 0x1U : 0x0U);
+    value |= (div0 << 8) | (div1 << 20) | ((uint32_t)src << 4) |
+             (enable ? 0x1U : 0x0U);
     *clk_ctrl = value;
     slcr->lock = SLCR_LOCK_KEY;
 
     return true;
 }
 
-void clock_fclk_enable(enum fclk fclk, bool enable)
-{
-    volatile uint32_t *clk_ctrl;
+void clock_fclk_enable(enum fclk fclk, bool enable) {
+    volatile uint32_t* clk_ctrl;
     uint32_t value;
 
-    if ((uint32_t)fclk > 3U)
-    {
+    if ((uint32_t)fclk > 3U) {
         return;
     }
     clk_ctrl = fclk_reg((uint32_t)fclk);
 
     slcr->unlock = SLCR_UNLOCK_KEY;
     value = *clk_ctrl & ~0x1U;
-    if (enable)
-    {
+    if (enable) {
         value |= 0x1U;
     }
     *clk_ctrl = value;
     slcr->lock = SLCR_LOCK_KEY;
 }
 
-uint32_t clock_fclk_freq_get(enum fclk fclk)
-{
-    volatile uint32_t *clk_ctrl;
+uint32_t clock_fclk_freq_get(enum fclk fclk) {
+    volatile uint32_t* clk_ctrl;
     struct clock_freqs freqs;
 
-    if ((uint32_t)fclk > 3U)
-    {
+    if ((uint32_t)fclk > 3U) {
         return 0U;
     }
     clk_ctrl = fclk_reg((uint32_t)fclk);
-    if ((*clk_ctrl & 0x1U) == 0U)
-    {
+    if ((*clk_ctrl & 0x1U) == 0U) {
         return 0U;
     }
 

@@ -17,28 +17,16 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
 
-static inline void dsb(void)
-{
-    asm volatile("dsb" ::: "memory");
-}
+static inline void dsb(void) { asm volatile("dsb" ::: "memory"); }
 
-static inline void isb(void)
-{
-    asm volatile("isb" ::: "memory");
-}
+static inline void isb(void) { asm volatile("isb" ::: "memory"); }
 
-static inline void dmb(void)
-{
-    asm volatile("dmb" ::: "memory");
-}
+static inline void dmb(void) { asm volatile("dmb" ::: "memory"); }
 
-/* Must stay inline: qspi_reconfig() runs from OCM and cannot fetch from flash. */
-static inline void __attribute__((always_inline)) delay_loops(uint32_t loops)
-{
+static inline void __attribute__((always_inline)) delay_loops(uint32_t loops) {
     uint32_t i;
 
-    for (i = 0U; i < loops; i++)
-    {
+    for (i = 0U; i < loops; i++) {
         asm volatile("nop");
     }
 }

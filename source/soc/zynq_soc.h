@@ -13,6 +13,11 @@
 #define LQSPI_BASE      (0xFC000000U)
 #define OCM_HIGH_BASE   (0xFFFC0000U)
 
+/* Non-cacheable alias of low OCM; PA must stay below 1 MiB. */
+#define OCM_NC_ALIAS_BASE (0xFB100000U)
+
+void* soc_ocm_nc_alias(const void* addr);
+
 #define SLCR_BASE    (0xF8000000U)
 #define DDRC_BASE    (0xF8006000U)
 #define DEVCFG_BASE  (0xF8007000U)
@@ -49,8 +54,7 @@
 #define L2C_BASE     (0xF8F02000U)
 #define XADC_BASE    (0xF8007100U)
 
-struct slcr
-{
+struct slcr {
     volatile uint32_t scl;
     volatile uint32_t lock;
     volatile uint32_t unlock;
@@ -238,8 +242,7 @@ struct slcr
     volatile uint32_t ddriob_dci_status;
 };
 
-struct ddrc
-{
+struct ddrc {
     volatile uint32_t ddrc_ctrl;
     volatile uint32_t two_rank_cfg;
     volatile uint32_t hpr;
@@ -366,8 +369,7 @@ struct ddrc
     volatile uint32_t lpddr_ctrl3;
 };
 
-struct devcfg
-{
+struct devcfg {
     volatile uint32_t ctrl;
     volatile uint32_t lock;
     volatile uint32_t cfg;
@@ -394,8 +396,7 @@ struct devcfg
     volatile uint32_t xadcif_mctl;
 };
 
-struct dmac
-{
+struct dmac {
     volatile uint32_t ds;
     volatile uint32_t dpc;
     uint32_t reserved0[6];
@@ -505,8 +506,7 @@ struct dmac
     volatile uint32_t pcell_id_3;
 };
 
-struct gem
-{
+struct gem {
     volatile uint32_t nwctrl;
     volatile uint32_t nwcfg;
     volatile const uint32_t nwsr;
@@ -613,8 +613,7 @@ struct gem
     volatile const uint32_t design_cfg5;
 };
 
-struct gpio
-{
+struct gpio {
     volatile uint32_t mask_data_0_lsw;
     volatile uint32_t mask_data_0_msw;
     volatile uint32_t mask_data_1_lsw;
@@ -675,8 +674,7 @@ struct gpio
     volatile uint32_t int_any_3;
 };
 
-struct i2c
-{
+struct i2c {
     volatile uint32_t cr;
     volatile const uint32_t sr;
     volatile uint32_t addr;
@@ -690,8 +688,7 @@ struct i2c
     volatile uint32_t idr;
 };
 
-struct qspi
-{
+struct qspi {
     volatile uint32_t cr;
     volatile uint32_t sr;
     volatile uint32_t ier;
@@ -718,8 +715,7 @@ struct qspi
     volatile uint32_t mod_id;
 };
 
-struct sdio
-{
+struct sdio {
     volatile uint32_t argmt2_lo;
     volatile uint32_t blk_size;
     volatile uint32_t argmt;
@@ -749,8 +745,7 @@ struct sdio
     volatile uint32_t spi_interrupt_support;
 };
 
-struct spi
-{
+struct spi {
     volatile uint32_t cr;
     volatile uint32_t sr;
     volatile uint32_t ier;
@@ -767,16 +762,14 @@ struct spi
     volatile const uint32_t mod_id_reg0;
 };
 
-struct swdt
-{
+struct swdt {
     volatile uint32_t mode;
     volatile uint32_t control;
     volatile uint32_t restart;
     volatile const uint32_t status;
 };
 
-struct ttc
-{
+struct ttc {
     volatile uint32_t clock_control_1;
     volatile uint32_t clock_control_2;
     volatile uint32_t clock_control_3;
@@ -812,8 +805,7 @@ struct ttc
     volatile const uint32_t event_register_3;
 };
 
-struct uart
-{
+struct uart {
     volatile uint32_t cr;
     volatile uint32_t mr;
     volatile uint32_t ier;
@@ -833,8 +825,7 @@ struct uart
     volatile uint32_t txwm;
 };
 
-struct can
-{
+struct can {
     volatile uint32_t srr;
     volatile uint32_t msr;
     volatile uint32_t brpr;
@@ -870,8 +861,7 @@ struct can
     volatile uint32_t afir4;
 };
 
-struct usb
-{
+struct usb {
     volatile const uint32_t id;
     volatile uint32_t hwgeneral;
     volatile const uint32_t hwhost;
@@ -932,16 +922,14 @@ struct usb
     volatile uint32_t endptctrl11;
 };
 
-struct ocm
-{
+struct ocm {
     volatile uint32_t ocm_parity_ctrl;
     volatile uint32_t ocm_parity_erraddress;
     volatile uint32_t ocm_irq_sts;
     volatile uint32_t ocm_control;
 };
 
-struct smc
-{
+struct smc {
     volatile const uint32_t memc_status;
     volatile const uint32_t memif_cfg;
     volatile uint32_t memc_cfg_set;
@@ -977,8 +965,7 @@ struct smc
     volatile const uint32_t ecc_value3_1;
 };
 
-struct afi
-{
+struct afi {
     volatile uint32_t afi_rdchan_ctrl;
     volatile uint32_t afi_rdchan_issuingcap;
     volatile uint32_t afi_rdqos;
@@ -991,8 +978,7 @@ struct afi
     volatile uint32_t afi_wrdebug;
 };
 
-struct xadc
-{
+struct xadc {
     volatile uint32_t cfg;
     volatile uint32_t int_sts;
     volatile uint32_t int_mask;
@@ -1002,8 +988,7 @@ struct xadc
     volatile uint32_t mctl;
 };
 
-struct mpcore
-{
+struct mpcore {
     volatile uint32_t scu_control;
     volatile const uint32_t scu_config;
     volatile uint32_t scu_cpu_power_status;
@@ -1034,8 +1019,7 @@ struct mpcore
     volatile uint32_t wd_isr;
 };
 
-struct gicd
-{
+struct gicd {
     volatile uint32_t ctlr;        /* 0x000 */
     volatile const uint32_t typer; /* 0x004 */
     uint32_t reserved0[30];
@@ -1056,8 +1040,7 @@ static_assert(offsetof(struct gicd, icenabler) == 0x180, "gicd layout");
 static_assert(offsetof(struct gicd, ipriorityr) == 0x400, "gicd layout");
 static_assert(offsetof(struct gicd, itargetsr) == 0x800, "gicd layout");
 
-struct gicc
-{
+struct gicc {
     volatile uint32_t ctlr;      /* 0x000 */
     volatile uint32_t pmr;       /* 0x004 */
     volatile uint32_t bpr;       /* 0x008 */
@@ -1065,8 +1048,7 @@ struct gicc
     volatile uint32_t eoir;      /* 0x010 */
 };
 
-struct l2c
-{
+struct l2c {
     uint32_t reserved0[64];
     volatile uint32_t control;        /* 0x100 */
     volatile uint32_t aux_cnt;        /* 0x104 */
@@ -1080,6 +1062,8 @@ struct l2c
     volatile uint32_t inv_way; /* 0x77C */
     uint32_t reserved4[12];
     volatile uint32_t clean_line_pa; /* 0x7B0 */
+    uint32_t reserved5[18];
+    volatile uint32_t clean_inv_way; /* 0x7FC */
 };
 
 static_assert(offsetof(struct l2c, control) == 0x100, "l2c layout");
@@ -1087,43 +1071,44 @@ static_assert(offsetof(struct l2c, cache_sync) == 0x730, "l2c layout");
 static_assert(offsetof(struct l2c, inv_line_pa) == 0x770, "l2c layout");
 static_assert(offsetof(struct l2c, inv_way) == 0x77C, "l2c layout");
 static_assert(offsetof(struct l2c, clean_line_pa) == 0x7B0, "l2c layout");
+static_assert(offsetof(struct l2c, clean_inv_way) == 0x7FC, "l2c layout");
 
-#define slcr    ((struct slcr *)SLCR_BASE)
-#define ddrc    ((struct ddrc *)DDRC_BASE)
-#define devcfg  ((struct devcfg *)DEVCFG_BASE)
-#define dmac    ((struct dmac *)DMAC_BASE)
-#define dmac_ns ((struct dmac *)DMAC_NS_BASE)
-#define gem0    ((struct gem *)GEM0_BASE)
-#define gem1    ((struct gem *)GEM1_BASE)
-#define gpio    ((struct gpio *)GPIO_BASE)
-#define i2c0    ((struct i2c *)I2C0_BASE)
-#define i2c1    ((struct i2c *)I2C1_BASE)
-#define qspi    ((struct qspi *)QSPI_BASE)
-#define sdio0   ((struct sdio *)SDIO0_BASE)
-#define sdio1   ((struct sdio *)SDIO1_BASE)
-#define spi0    ((struct spi *)SPI0_BASE)
-#define spi1    ((struct spi *)SPI1_BASE)
-#define swdt    ((struct swdt *)SWDT_BASE)
-#define ttc0    ((struct ttc *)TTC0_BASE)
-#define ttc1    ((struct ttc *)TTC1_BASE)
-#define uart0   ((struct uart *)UART0_BASE)
-#define uart1   ((struct uart *)UART1_BASE)
-#define can0    ((struct can *)CAN0_BASE)
-#define can1    ((struct can *)CAN1_BASE)
-#define usb0    ((struct usb *)USB0_BASE)
-#define usb1    ((struct usb *)USB1_BASE)
-#define ocm     ((struct ocm *)OCM_BASE)
-#define smc     ((struct smc *)SMC_BASE)
-#define afi0    ((struct afi *)AFI0_BASE)
-#define afi1    ((struct afi *)AFI1_BASE)
-#define afi2    ((struct afi *)AFI2_BASE)
-#define afi3    ((struct afi *)AFI3_BASE)
-#define mpcore  ((struct mpcore *)MPCORE_BASE)
-#define gicd    ((struct gicd *)GICD_BASE)
-#define gicc    ((struct gicc *)GICC_BASE)
-#define l2c     ((struct l2c *)L2C_BASE)
+#define slcr    ((struct slcr*)SLCR_BASE)
+#define ddrc    ((struct ddrc*)DDRC_BASE)
+#define devcfg  ((struct devcfg*)DEVCFG_BASE)
+#define dmac    ((struct dmac*)DMAC_BASE)
+#define dmac_ns ((struct dmac*)DMAC_NS_BASE)
+#define gem0    ((struct gem*)GEM0_BASE)
+#define gem1    ((struct gem*)GEM1_BASE)
+#define gpio    ((struct gpio*)GPIO_BASE)
+#define i2c0    ((struct i2c*)I2C0_BASE)
+#define i2c1    ((struct i2c*)I2C1_BASE)
+#define qspi    ((struct qspi*)QSPI_BASE)
+#define sdio0   ((struct sdio*)SDIO0_BASE)
+#define sdio1   ((struct sdio*)SDIO1_BASE)
+#define spi0    ((struct spi*)SPI0_BASE)
+#define spi1    ((struct spi*)SPI1_BASE)
+#define swdt    ((struct swdt*)SWDT_BASE)
+#define ttc0    ((struct ttc*)TTC0_BASE)
+#define ttc1    ((struct ttc*)TTC1_BASE)
+#define uart0   ((struct uart*)UART0_BASE)
+#define uart1   ((struct uart*)UART1_BASE)
+#define can0    ((struct can*)CAN0_BASE)
+#define can1    ((struct can*)CAN1_BASE)
+#define usb0    ((struct usb*)USB0_BASE)
+#define usb1    ((struct usb*)USB1_BASE)
+#define ocm     ((struct ocm*)OCM_BASE)
+#define smc     ((struct smc*)SMC_BASE)
+#define afi0    ((struct afi*)AFI0_BASE)
+#define afi1    ((struct afi*)AFI1_BASE)
+#define afi2    ((struct afi*)AFI2_BASE)
+#define afi3    ((struct afi*)AFI3_BASE)
+#define mpcore  ((struct mpcore*)MPCORE_BASE)
+#define gicd    ((struct gicd*)GICD_BASE)
+#define gicc    ((struct gicc*)GICC_BASE)
+#define l2c     ((struct l2c*)L2C_BASE)
 
-#define xadc ((struct xadc *)XADC_BASE)
+#define xadc ((struct xadc*)XADC_BASE)
 
 #define SLCR_LOCK_KEY   (0x767BU)
 #define SLCR_UNLOCK_KEY (0xDF0DU)
@@ -1299,12 +1284,16 @@ static_assert(offsetof(struct l2c, clean_line_pa) == 0x7B0, "l2c layout");
 #define QSPI_CR_PRESC_MAXIMUM (0x7U)
 #define QSPI_CR_PRESC_Pos     (3U)
 #define QSPI_CR_PRESC_Msk     (0x38U)
+#define QSPI_CR_FWIDTH_Pos    (6U)
+#define QSPI_CR_FWIDTH_Msk    (0xC0U)
 #define QSPI_CR_REF_CLK_Pos   (8U)
 #define QSPI_CR_REF_CLK_Msk   (0x100U)
 #define QSPI_CR_SSCTRL_Pos    (10U)
 #define QSPI_CR_SSCTRL_Msk    (0x400U)
 #define QSPI_CR_SSFORCE_Pos   (14U)
 #define QSPI_CR_SSFORCE_Msk   (0x4000U)
+#define QSPI_CR_MANSTRTEN_Pos (15U)
+#define QSPI_CR_MANSTRTEN_Msk (0x8000U)
 #define QSPI_CR_MANSTRT_Pos   (16U)
 #define QSPI_CR_MANSTRT_Msk   (0x10000U)
 #define QSPI_CR_HOLD_B_Pos    (19U)

@@ -3,8 +3,7 @@
 
 #include "zynq_soc.h"
 
-struct clock_freqs
-{
+struct clock_freqs {
     uint32_t ps_clk;
     uint32_t arm_pll;
     uint32_t ddr_pll;
@@ -32,27 +31,14 @@ struct clock_freqs
     uint32_t smc_ref;
 };
 
-void clock_freqs_get(struct clock_freqs *freqs);
+enum fclk { fclk0 = 0, fclk1 = 1, fclk2 = 2, fclk3 = 3 };
 
-enum fclk
-{
-    fclk0 = 0,
-    fclk1 = 1,
-    fclk2 = 2,
-    fclk3 = 3
-};
+enum fclk_src { fclk_src_io = 0x0, fclk_src_arm = 0x2, fclk_src_ddr = 0x3 };
 
-enum fclk_src
-{
-    fclk_src_io = 0x0,
-    fclk_src_arm = 0x2,
-    fclk_src_ddr = 0x3
-};
-
-bool clock_fclk_config(enum fclk fclk, enum fclk_src src, uint32_t div0, uint32_t div1, bool enable);
-
+void clock_freqs_get(struct clock_freqs* freqs);
+bool clock_fclk_config(enum fclk fclk, enum fclk_src src, uint32_t div0,
+                       uint32_t div1, bool enable);
 void clock_fclk_enable(enum fclk fclk, bool enable);
-
 uint32_t clock_fclk_freq_get(enum fclk fclk);
 
 #endif

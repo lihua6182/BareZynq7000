@@ -6,14 +6,14 @@
         .global _vectors
         .type   _vectors, function
 _vectors:
-        ldr     pc, =reset_handler
-        ldr     pc, =undef_handler
-        ldr     pc, =svc_handler
-        ldr     pc, =pabort_handler
-        ldr     pc, =dabort_handler
+        b       reset_handler
+        b       undef_handler
+        b       svc_handler
+        b       pabort_handler
+        b       dabort_handler
         nop
-        ldr     pc, =irq_handler
-        ldr     pc, =fiq_handler
+        b       irq_handler
+        b       fiq_handler
 
         .section .init, "ax"
         .code 32
@@ -98,6 +98,9 @@ Skip:   add     r10, r10, #2
         bgt     Loop1
 Finished:
 
+        dsb     sy
+        isb     sy
+
         mov     r0, #0
         mcr     p15, 0, r0, c2, c0, 2
 
@@ -151,7 +154,7 @@ _start:
 
         orr     r1, r0, #0x1F
         msr     cpsr_cxsf, r1
-        ldr     sp, =__stack_end__
+        ldr     sp, =__stack_sys_end__
         bic     sp, sp, #0x7
 
         ldr     r0, =__fast_start__
@@ -165,9 +168,9 @@ _start:
         cmp     r0, r1
         blo     .Lfast_copy
 
-        ldr     r0, =_sdata
-        ldr     r1, =_edata
-        ldr     r2, =_sidata
+        ldr     r0, =__data_start__
+        ldr     r1, =__data_end__
+        ldr     r2, =__data_load__
         b       .Ldata_test
 .Ldata_copy:
         ldr     r3, [r2], #4
@@ -176,8 +179,8 @@ _start:
         cmp     r0, r1
         blo     .Ldata_copy
 
-        ldr     r0, =_sbss
-        ldr     r1, =_ebss
+        ldr     r0, =__bss_start__
+        ldr     r1, =__bss_end__
         mov     r2, #0
         b       .Lbss_test
 .Lbss_zero:
@@ -186,15 +189,17 @@ _start:
         cmp     r0, r1
         blo     .Lbss_zero
 
+        @ Unsigned subtraction gives the byte count even when the end wraps to zero.
         ldr     r0, =__no_cache_ram_start__
         ldr     r1, =__no_cache_ram_end__
         mov     r2, #0
-        b       .Lnc_test
+        subs    r1, r1, r0
+        beq     .Lnc_done
 .Lnc_zero:
         str     r2, [r0], #4
-.Lnc_test:
-        cmp     r0, r1
-        blo     .Lnc_zero
+        subs    r1, r1, #4
+        bne     .Lnc_zero
+.Lnc_done:
 
         bl      soc_init
 
