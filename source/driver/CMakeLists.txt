@@ -9,6 +9,7 @@ target_sources(driver
     zynq_i2c.c
     zynq_dma.c
     zynq_pcap.c
+    zynq_qspi.c
 )
 
 target_include_directories(driver
