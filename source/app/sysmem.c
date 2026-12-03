@@ -5,20 +5,17 @@
 extern uint32_t __heap_start__;
 extern uint32_t __heap_end__;
 
-void *_sbrk(ptrdiff_t incr)
-{
-    static uint8_t *heap_end;
-    uint8_t *prev;
+void* _sbrk(ptrdiff_t incr) {
+    static uint8_t* heap_end;
+    uint8_t* prev;
 
-    if (heap_end == NULL)
-    {
-        heap_end = (uint8_t *)&__heap_start__;
+    if (heap_end == NULL) {
+        heap_end = (uint8_t*)&__heap_start__;
     }
 
-    if ((heap_end + incr) > (uint8_t *)&__heap_end__)
-    {
+    if ((heap_end + incr) > (uint8_t*)&__heap_end__) {
         errno = ENOMEM;
-        return (void *)-1;
+        return (void*)-1;
     }
 
     prev = heap_end;

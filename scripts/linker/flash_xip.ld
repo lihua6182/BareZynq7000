@@ -1,98 +1,61 @@
 ENTRY(reset_handler)
 
+__boot_header_size__ = 0x8C0;
+
 MEMORY
 {
     RAM          (rwx) : ORIGIN = 0x00000000, LENGTH = 192K
     NO_CACHE_RAM (rwx) : ORIGIN = 0xFFFF0000, LENGTH = 64K
-    FLASH        (rx)  : ORIGIN = 0xFC000000, LENGTH = 16M
+    FLASH        (rx)  : ORIGIN = 0xFC000000, LENGTH = 4M
 }
 
 __ram_end__ = ORIGIN(RAM) + LENGTH(RAM);
 
 SECTIONS
 {
-
     .boot_header ORIGIN(FLASH) :
     {
         KEEP(*(.boot_header))
     } > FLASH
 
-    .vectors ORIGIN(FLASH) + 0x8C0 :
+    .vectors ORIGIN(FLASH) + __boot_header_size__ :
     {
         KEEP(*(.vectors))
-        . = ALIGN(4);
     } > FLASH
 
-    .text :
+    .text : ALIGN(4)
     {
-        . = ALIGN(4);
         KEEP(*(.init .init.*))
         *(.text .text.*)
-        *(.glue_7 .glue_7t)
-        *(.v4_bx)
         . = ALIGN(4);
     } > FLASH
 
-    .rodata :
+    .rodata : ALIGN(4)
     {
-        . = ALIGN(4);
         *(.rodata .rodata.*)
-        *(.srodata .srodata.*)
         . = ALIGN(4);
     } > FLASH
 
-    .ARM.extab :
+    .init_array : ALIGN(4)
     {
-        *(.ARM.extab* .gnu.linkonce.armextab.*)
-    } > FLASH
-
-    .ARM.exidx :
-    {
-        *(.ARM.exidx* .gnu.linkonce.armexidx.*)
-    } > FLASH
-
-    .init_array :
-    {
-        . = ALIGN(4);
         __preinit_array_start = .;
         KEEP(*(.preinit_array))
         __preinit_array_end = .;
 
         __init_array_start = .;
-        KEEP(*(SORT(.init_array.*)))
+        KEEP(*(SORT_BY_INIT_PRIORITY(.init_array.*)))
         KEEP(*(.init_array))
         __init_array_end = .;
         . = ALIGN(4);
     } > FLASH
 
-    .fini_array :
+    .null_reserve (NOLOAD) :
     {
-        . = ALIGN(4);
-        KEEP(*(SORT(.fini_array.*)))
-        KEEP(*(.fini_array))
-        . = ALIGN(4);
-    } > FLASH
-
-    .null_guard (NOLOAD) :
-    {
-        . = . + 32;
+        . += 32;
     } > RAM
 
-    .no_cache_ram (NOLOAD) :
+    .fast : ALIGN(4)
     {
-        . = ALIGN(16384);
-        KEEP(*(.mmu_table))
-        . = ALIGN(16);
-        __no_cache_ram_start__ = .;
-        KEEP(*(.no_cache_ram))
-        *(.no_cache_ram.*)
-        . = ALIGN(4);
-        __no_cache_ram_end__ = .;
-    } > NO_CACHE_RAM
-
-    .fast :
-    {
-        . = ALIGN(4);
         __fast_start__ = .;
         *(.fast .fast.*)
         . = ALIGN(4);
@@ -100,54 +63,80 @@ SECTIONS
     } > RAM AT > FLASH
     __fast_load__ = LOADADDR(.fast);
 
-    .data :
+    .data : ALIGN(4)
     {
-        . = ALIGN(4);
-        _sdata = .;
+        __data_start__ = .;
         *(.data .data.*)
-        *(.sdata .sdata.*)
-        *(.got .got.* .got.plt)
-        *(.data.rel.ro .data.rel.ro.*)
         . = ALIGN(4);
-        _edata = .;
+        __data_end__ = .;
     } > RAM AT > FLASH
-    _sidata = LOADADDR(.data);
+    __data_load__ = LOADADDR(.data);
 
-    .bss (NOLOAD) :
+    .rtt (NOLOAD) : ALIGN(32)
     {
-        . = ALIGN(4);
-        _sbss = .;
-        *(.bss .bss.*)
-        *(.sbss .sbss.*)
-        *(COMMON)
-        . = ALIGN(4);
-        _ebss = .;
+        KEEP(*(.rtt))
     } > RAM
 
-    __stack_end__     = __ram_end__;
-    __stack_svc_end__ = __ram_end__;
-    __stack_irq_end__ = __ram_end__ - 0x400;
-    __stack_und_end__ = __stack_irq_end__ - 0x400;
-    __stack_fiq_end__ = __stack_und_end__ - 0x100;
-    __stack_abt_end__ = __stack_fiq_end__ - 0x100;
-    __stack_abt_start__ = __stack_abt_end__ - 0x100;
+    .bss (NOLOAD) : ALIGN(4)
+    {
+        __bss_start__ = .;
+        *(.bss .bss.*)
+        *(COMMON)
+        . = ALIGN(4);
+        __bss_end__ = .;
+    } > RAM
 
-    __heap_start__ = ALIGN(_ebss, 8);
-    __heap_end__   = __stack_abt_start__;
+    __irq_stack_size__ = 4K;
+    __und_stack_size__ = 256;
+    __abt_stack_size__ = 256;
+    __fiq_stack_size__ = 256;
+    __svc_stack_size__ = 512;
+    __sys_stack_size__ = 8K;
 
-    ASSERT(SIZEOF(.boot_header) <= 0x8C0,                   ".boot_header overlaps the 0x8C0 XIP payload boundary")
-    ASSERT(ADDR(.vectors) == ORIGIN(FLASH) + 0x8C0,         ".vectors must start at 0xFC0008C0")
-    ASSERT((ADDR(.vectors) & 0x1F) == 0,                    ".vectors must be 32-byte aligned")
-    ASSERT(ADDR(.fast) >= 32,                               ".fast must not start at NULL")
-    ASSERT(_ebss <= __stack_abt_start__,                    "OCM overflow: .bss collided with exception stacks")
-    ASSERT(__heap_start__ <= __heap_end__,                  "OCM overflow: heap start past heap end")
-    ASSERT(__heap_end__ - __heap_start__ >= 0xC000,         "heap < 48 KiB: no room for the boot LZMA allocation")
-    ASSERT(ORIGIN(NO_CACHE_RAM) == 0xFFFC0000 + ORIGIN(RAM) + LENGTH(RAM),
-           "NO_CACHE_RAM must alias the 64K OCM block right above RAM")
+    __stack_irq_end__   = __ram_end__;
+    __stack_und_end__   = __stack_irq_end__ - __irq_stack_size__;
+    __stack_abt_end__   = __stack_und_end__ - __und_stack_size__;
+    __stack_fiq_end__   = __stack_abt_end__ - __abt_stack_size__;
+    __stack_svc_end__   = __stack_fiq_end__ - __fiq_stack_size__;
+    __stack_sys_end__   = __stack_svc_end__ - __svc_stack_size__;
+    __stack_sys_start__ = __stack_sys_end__ - __sys_stack_size__;
+
+    __heap_start__ = ALIGN(__bss_end__, 8);
+    __heap_end__   = __stack_sys_start__;
+
+    .mmu_table (NOLOAD) : ALIGN(16K)
+    {
+        KEEP(*(.mmu_table))
+    } > NO_CACHE_RAM
+
+    .no_cache_ram (NOLOAD) : ALIGN(16)
+    {
+        __no_cache_ram_start__ = .;
+        KEEP(*(.no_cache_ram .no_cache_ram.*))
+        . = ALIGN(4);
+        __no_cache_ram_end__ = .;
+    } > NO_CACHE_RAM
+
+    ASSERT(SIZEOF(.boot_header) == __boot_header_size__,
+           ".boot_header must fill the 0x8C0-byte BootROM header window")
+    ASSERT(ADDR(.vectors) % 32 == 0,
+           ".vectors must be 32-byte aligned")
+    ASSERT(SIZEOF(.vectors) == 32,
+           ".vectors must contain exactly eight 32-bit exception slots")
+
+    ASSERT(ADDR(.fast) >= ADDR(.null_reserve) + SIZEOF(.null_reserve),
+           ".fast must not overlap the NULL guard")
+    ASSERT(__heap_start__ + 48K <= __heap_end__,
+           "OCM overflow: boot LZMA requires 48 KiB of heap below the stacks")
+    ASSERT(ORIGIN(NO_CACHE_RAM) == 0xFFFC0000 + __ram_end__,
+           "NO_CACHE_RAM must alias the 64 KiB OCM block right above RAM")
+
+    ASSERT(ADDR(.rtt) + SIZEOF(.rtt) <= 0x100000,
+           "RTT block must stay inside the 0xFB100000 non-cacheable alias")
 
     /DISCARD/ :
     {
         *(.comment)
-        *(.note*)
+        *(.ARM.extab* .ARM.exidx* .gnu.linkonce.armextab.* .gnu.linkonce.armexidx.*)
     }
 }
