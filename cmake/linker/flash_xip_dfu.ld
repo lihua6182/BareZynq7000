@@ -7,7 +7,8 @@ MEMORY
 {
     RAM          (rwx) : ORIGIN = 0x00000000, LENGTH = 192K
     NO_CACHE_RAM (rwx) : ORIGIN = 0xFFFF0000, LENGTH = 64K
-    FLASH        (rx)  : ORIGIN = 0xFC000000 + 0x20000, LENGTH = 4M - 128K
+    FLASH        (rx)  : ORIGIN = 0xFC000000 + __dfu_app_offset__,
+                         LENGTH = 4M - __dfu_app_offset__
 }
 
 __ram_end__ = ORIGIN(RAM) + LENGTH(RAM);
