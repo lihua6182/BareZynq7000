@@ -16,8 +16,8 @@ target_link_libraries(usb_cdc_speed_test
     barezynq_platform
 )
 
-function_gcc_arm_gen_binary(
+barezynq_gcc_arm_gen_binary(
     usb_cdc_speed_test
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
 )
-function_validate_boot_header(usb_cdc_speed_test)
+barezynq_validate_boot_header(usb_cdc_speed_test)

@@ -1,4 +1,6 @@
-function(function_gcc_arm_gen_binary TARGET LINKER_SCRIPT)
+include_guard(GLOBAL)
+
+function(barezynq_gcc_arm_gen_binary TARGET LINKER_SCRIPT)
     if(NOT DEFINED LINKER_SCRIPT OR "${LINKER_SCRIPT}" STREQUAL "")
         message(FATAL_ERROR "Linker script is not set for target ${TARGET}")
     endif()

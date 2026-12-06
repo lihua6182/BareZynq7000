@@ -16,7 +16,7 @@ target_link_libraries(ocm_bench
     barezynq_platform
 )
 
-function_gcc_arm_gen_binary(
+barezynq_gcc_arm_gen_binary(
     ocm_bench
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_dfu_app.ld"
 )

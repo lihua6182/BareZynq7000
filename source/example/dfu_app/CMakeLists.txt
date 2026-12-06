@@ -16,7 +16,7 @@ target_link_libraries(dfu_app
     barezynq_platform
 )
 
-function_gcc_arm_gen_binary(
+barezynq_gcc_arm_gen_binary(
     dfu_app
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_dfu_app.ld"
 )

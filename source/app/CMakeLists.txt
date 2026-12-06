@@ -28,8 +28,8 @@ target_link_libraries(app
     barezynq_platform
 )
 
-function_gcc_arm_gen_binary(
+barezynq_gcc_arm_gen_binary(
     app
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
 )
-function_validate_boot_header(app)
+barezynq_validate_boot_header(app)

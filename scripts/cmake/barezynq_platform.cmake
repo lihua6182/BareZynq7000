@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 add_library(barezynq_platform INTERFACE)
 
 target_compile_options(barezynq_platform
