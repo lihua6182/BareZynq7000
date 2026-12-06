@@ -26,8 +26,8 @@ source/
   middleware/         第三方中间件（CherryUSB、LZMA）
   board/              板级支持：RTT 控制台、LED/MIO、USB PHY、PL 加载
   runtime/            newlib 系统调用桩与堆实现
-  dfu/                固件升级策略：触发、镜像校验、跳转
-  app/                镜像目标，每个目标一个独立目录：
+  app/                应用层：共享服务 + 镜像目标，每个目标一个独立目录：
+    dfu/              固件升级策略与镜像布局（ZDFU 头、触发、校验、跳转）
     hello/            默认应用（target hello）
     hello_dfu/        由 DFU bootloader 引导的升级应用（target hello_dfu）
     ocm_bench_dfu/    OCM 带宽基准，DFU 应用（target ocm_bench_dfu）
@@ -43,7 +43,7 @@ tools/                位流转换、烧写、校验等主机脚本
 soc ← driver ← board ← app 镜像
 middleware 独立（不依赖项目头文件）
 runtime 只依赖工具链
-dfu 位于 board 之上，供 dfu_bootloader 与 hello_dfu 共用
+dfu（app/dfu）位于 board 之上，供 dfu_bootloader、hello_dfu、ocm_bench_dfu 共用
 ```
 
 镜像命名约定：由 DFU bootloader 引导启动的应用镜像统一加 `_dfu` 后缀（如 `hello_dfu`、`ocm_bench_dfu`）。
