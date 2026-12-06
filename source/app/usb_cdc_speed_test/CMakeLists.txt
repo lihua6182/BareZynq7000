@@ -13,7 +13,7 @@ target_link_libraries(usb_cdc_speed_test
     driver
     lzma
     cherryusb
-    barezynq_platform
+    platform
 )
 
 barezynq_add_firmware(

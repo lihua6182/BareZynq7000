@@ -14,7 +14,7 @@ target_link_libraries(dfu_image
     PUBLIC
     soc
     PRIVATE
-    barezynq_platform
+    platform
 )
 
 add_library(dfu OBJECT)
@@ -34,5 +34,5 @@ target_link_libraries(dfu
     soc
     PRIVATE
     driver
-    barezynq_platform
+    platform
 )

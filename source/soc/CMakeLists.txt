@@ -17,5 +17,5 @@ target_include_directories(soc
 
 target_link_libraries(soc
     PRIVATE
-    barezynq_platform
+    platform
 )

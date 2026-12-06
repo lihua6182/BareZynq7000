@@ -21,5 +21,5 @@ target_link_libraries(driver
     PUBLIC
     soc
     PRIVATE
-    barezynq_platform
+    platform
 )

@@ -8,5 +8,5 @@ target_sources(runtime
 
 target_link_libraries(runtime
     PRIVATE
-    barezynq_platform
+    platform
 )

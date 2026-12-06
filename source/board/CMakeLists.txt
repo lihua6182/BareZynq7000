@@ -18,7 +18,7 @@ target_link_libraries(board
     soc
     driver
     lzma
-    barezynq_platform
+    platform
 )
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/board_pl_bitstream.c")

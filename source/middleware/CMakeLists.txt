@@ -14,7 +14,7 @@ target_include_directories(lzma
 
 target_link_libraries(lzma
     PRIVATE
-    barezynq_platform
+    platform
 )
 
 add_library(cherryusb OBJECT)
@@ -39,5 +39,5 @@ target_include_directories(cherryusb
 
 target_link_libraries(cherryusb
     PRIVATE
-    barezynq_platform
+    platform
 )

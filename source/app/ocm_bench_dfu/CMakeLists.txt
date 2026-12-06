@@ -13,7 +13,7 @@ target_link_libraries(ocm_bench_dfu
     driver
     lzma
     dfu_image
-    barezynq_platform
+    platform
 )
 
 barezynq_add_firmware(

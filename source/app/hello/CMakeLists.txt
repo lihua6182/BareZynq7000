@@ -12,7 +12,7 @@ target_link_libraries(hello
     soc
     driver
     lzma
-    barezynq_platform
+    platform
 )
 
 barezynq_add_firmware(

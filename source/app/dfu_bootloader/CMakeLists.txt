@@ -17,7 +17,7 @@ target_link_libraries(dfu_bootloader
     lzma
     dfu
     cherryusb
-    barezynq_platform
+    platform
 )
 
 barezynq_add_firmware(

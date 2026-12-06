@@ -14,7 +14,7 @@ target_link_libraries(hello_dfu
     lzma
     dfu
     dfu_image
-    barezynq_platform
+    platform
 )
 
 barezynq_add_firmware(

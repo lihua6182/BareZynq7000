@@ -1,8 +1,8 @@
 include_guard(GLOBAL)
 
-add_library(barezynq_platform INTERFACE)
+add_library(platform INTERFACE)
 
-target_compile_options(barezynq_platform
+target_compile_options(platform
     INTERFACE
     -mcpu=cortex-a9
     -marm
@@ -24,12 +24,12 @@ target_compile_options(barezynq_platform
     "$<$<COMPILE_LANGUAGE:ASM>:assembler-with-cpp>"
 )
 
-target_compile_features(barezynq_platform
+target_compile_features(platform
     INTERFACE
     c_std_23
 )
 
-target_link_options(barezynq_platform
+target_link_options(platform
     INTERFACE
     -mcpu=cortex-a9
     -marm
