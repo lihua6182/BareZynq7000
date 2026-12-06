@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "board_dfu.h"
+#include "dfu_boot.h"
 #include "usbd_core.h"
 #include "usbd_dfu.h"
 #include "zynq_cache.h"

@@ -1,5 +1,5 @@
-#ifndef BOARD_DFU_H
-#define BOARD_DFU_H
+#ifndef DFU_BOOT_H
+#define DFU_BOOT_H
 
 #include <stdbool.h>
 #include <stdint.h>

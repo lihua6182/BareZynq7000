@@ -13,6 +13,7 @@ target_link_libraries(ocm_bench
     soc
     driver
     lzma
+    dfu
     barezynq_platform
 )
 

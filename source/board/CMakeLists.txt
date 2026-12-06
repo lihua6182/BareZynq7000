@@ -3,7 +3,6 @@ add_library(board INTERFACE)
 target_sources(board
     INTERFACE
     board.c
-    board_dfu.c
     board_pl.c
     board_rtt.c
     board_usb.c

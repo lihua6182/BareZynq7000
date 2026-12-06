@@ -13,6 +13,7 @@ target_link_libraries(dfu_app
     soc
     driver
     lzma
+    dfu
     barezynq_platform
 )
 

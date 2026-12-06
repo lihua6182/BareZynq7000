@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #include "board.h"
-#include "board_dfu.h"
+#include "dfu_boot.h"
 #include "dfu.h"
 #include "usbd_core.h"
 #include "zynq_tick.h"

@@ -15,6 +15,7 @@ target_link_libraries(dfu_bootloader
     soc
     driver
     lzma
+    dfu
     cherryusb
     barezynq_platform
 )
