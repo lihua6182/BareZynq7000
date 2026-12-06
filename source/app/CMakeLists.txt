@@ -14,12 +14,6 @@ target_link_libraries(app
     board
 )
 
-set_source_files_properties(
-    ../middleware/lzma/sdk/LzmaDec.c
-    PROPERTIES
-    COMPILE_OPTIONS -Wno-pedantic
-)
-
 function_gcc_arm_gen_binary(
     app
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"

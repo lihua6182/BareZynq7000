@@ -15,10 +15,7 @@
             "name": "gcc_arm_base",
             "hidden": true,
             "inherits": "all_base",
-            "generator": "Ninja",
-            "environment": {
-                "SDK_TOOLCHAIN_PATH": "${sourceDir}/toolchain/arm-none-eabi-gcc/bin"
-            }
+            "generator": "Ninja"
         },
         {
             "name": "BareZynq7000-Debug",

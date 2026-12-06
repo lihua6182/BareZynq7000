@@ -15,12 +15,13 @@ function(function_gcc_arm_gen_binary TARGET LINKER_SCRIPT)
         "-Wl,-Map=$<TARGET_FILE_DIR:${TARGET}>/${TARGET}.map"
     )
     add_custom_command(TARGET "${TARGET}" POST_BUILD
-        COMMAND ${CMAKE_OBJCOPY} "-O" "binary"
+        COMMAND "${CMAKE_OBJCOPY}" "-O" "binary"
             "$<TARGET_FILE:${TARGET}>"
             "$<TARGET_FILE_DIR:${TARGET}>/${TARGET}.bin"
-        COMMAND ${CMAKE_OBJCOPY} "-O" "ihex"
+        COMMAND "${CMAKE_OBJCOPY}" "-O" "ihex"
             "$<TARGET_FILE:${TARGET}>"
             "$<TARGET_FILE_DIR:${TARGET}>/${TARGET}.hex"
-        COMMENT "Generating ${TARGET}.bin/.hex"
+        BYPRODUCTS "${TARGET}.bin" "${TARGET}.hex"
+        VERBATIM
     )
 endfunction()
