@@ -5,8 +5,6 @@ target_sources(usb_cdc_speed_test
     main.c
 )
 
-target_compile_features(usb_cdc_speed_test PRIVATE c_std_23)
-
 target_link_libraries(usb_cdc_speed_test
     PRIVATE
     board
@@ -15,6 +13,7 @@ target_link_libraries(usb_cdc_speed_test
     driver
     lzma
     cherryusb
+    barezynq_platform
 )
 
 function_gcc_arm_gen_binary(

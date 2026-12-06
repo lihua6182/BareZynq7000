@@ -12,7 +12,10 @@ target_include_directories(lzma
     "${CMAKE_CURRENT_SOURCE_DIR}/lzma/sdk"
 )
 
-target_compile_features(lzma PRIVATE c_std_23)
+target_link_libraries(lzma
+    PRIVATE
+    barezynq_platform
+)
 
 add_library(cherryusb OBJECT)
 
@@ -34,4 +37,7 @@ target_include_directories(cherryusb
     "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/port/chipidea"
 )
 
-target_compile_features(cherryusb PRIVATE c_std_23)
+target_link_libraries(cherryusb
+    PRIVATE
+    barezynq_platform
+)

@@ -6,8 +6,6 @@ target_sources(ocm_bench
     ../dfu_app/dfu_header.c
 )
 
-target_compile_features(ocm_bench PRIVATE c_std_23)
-
 target_link_libraries(ocm_bench
     PRIVATE
     board
@@ -15,6 +13,7 @@ target_link_libraries(ocm_bench
     soc
     driver
     lzma
+    barezynq_platform
 )
 
 function_gcc_arm_gen_binary(

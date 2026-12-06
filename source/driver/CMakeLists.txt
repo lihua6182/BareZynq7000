@@ -17,9 +17,9 @@ target_include_directories(driver
     "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
-target_compile_features(driver PRIVATE c_std_23)
-
 target_link_libraries(driver
     PUBLIC
     soc
+    PRIVATE
+    barezynq_platform
 )

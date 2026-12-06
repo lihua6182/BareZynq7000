@@ -6,8 +6,6 @@ target_sources(dfu_app
     main.c
 )
 
-target_compile_features(dfu_app PRIVATE c_std_23)
-
 target_link_libraries(dfu_app
     PRIVATE
     board
@@ -15,6 +13,7 @@ target_link_libraries(dfu_app
     soc
     driver
     lzma
+    barezynq_platform
 )
 
 function_gcc_arm_gen_binary(

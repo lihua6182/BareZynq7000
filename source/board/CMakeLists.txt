@@ -14,13 +14,12 @@ target_include_directories(board
     "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
-target_compile_features(board INTERFACE c_std_23)
-
 target_link_libraries(board
     INTERFACE
     soc
     driver
     lzma
+    barezynq_platform
 )
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/board_pl_bitstream.c")

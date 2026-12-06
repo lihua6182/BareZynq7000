@@ -6,7 +6,6 @@ target_sources(dfu_bootloader
     dfu.c
 )
 
-target_compile_features(dfu_bootloader PRIVATE c_std_23)
 target_compile_definitions(dfu_bootloader PRIVATE BOARD_PL_ENABLE=0)
 
 target_link_libraries(dfu_bootloader
@@ -17,6 +16,7 @@ target_link_libraries(dfu_bootloader
     driver
     lzma
     cherryusb
+    barezynq_platform
 )
 
 function_gcc_arm_gen_binary(
