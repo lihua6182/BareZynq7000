@@ -18,5 +18,5 @@ target_link_libraries(ocm_bench_dfu
 
 barezynq_add_firmware(
     ocm_bench_dfu
-    "${PROJECT_SOURCE_DIR}/scripts/linker/flash_dfu_app.ld"
+    "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip_dfu.ld"
 )
