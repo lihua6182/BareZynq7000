@@ -19,5 +19,5 @@ target_link_libraries(hello_dfu
 
 barezynq_add_firmware(
     hello_dfu
-    "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip_dfu.ld"
+    "${PROJECT_SOURCE_DIR}/cmake/linker/flash_xip_dfu.ld"
 )

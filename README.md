@@ -19,6 +19,7 @@ Debug 构建把 `Release` 换成 `Debug` 即可。请使用预设构建，直接
 cmake/
   modules/            构建辅助模块（platform 选项、固件产物生成）
   toolchains/         交叉工具链文件
+  linker/             链接脚本（boot 镜像 / DFU 应用布局）
 source/
   soc/                芯片层：启动、时钟、中断、时基、MMU
     regs/             按外设拆分的寄存器定义
@@ -34,7 +35,6 @@ source/
     ocm_bench_dfu/    OCM 带宽基准，DFU 应用（target ocm_bench_dfu）
     usb_cdc_speed_test/ USB CDC 测速（target usb_cdc_speed_test）
     dfu_bootloader/   DFU bootloader（target dfu_bootloader）
-scripts/linker/       链接脚本
 tools/                位流转换、烧写、校验等主机脚本
 ```
 

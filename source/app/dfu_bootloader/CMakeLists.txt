@@ -22,6 +22,6 @@ target_link_libraries(dfu_bootloader
 
 barezynq_add_firmware(
     dfu_bootloader
-    "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
+    "${PROJECT_SOURCE_DIR}/cmake/linker/flash_xip.ld"
 )
 barezynq_validate_boot_header(dfu_bootloader)

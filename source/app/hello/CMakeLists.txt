@@ -17,6 +17,6 @@ target_link_libraries(hello
 
 barezynq_add_firmware(
     hello
-    "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
+    "${PROJECT_SOURCE_DIR}/cmake/linker/flash_xip.ld"
 )
 barezynq_validate_boot_header(hello)

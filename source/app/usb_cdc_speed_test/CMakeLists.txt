@@ -18,6 +18,6 @@ target_link_libraries(usb_cdc_speed_test
 
 barezynq_add_firmware(
     usb_cdc_speed_test
-    "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
+    "${PROJECT_SOURCE_DIR}/cmake/linker/flash_xip.ld"
 )
 barezynq_validate_boot_header(usb_cdc_speed_test)
