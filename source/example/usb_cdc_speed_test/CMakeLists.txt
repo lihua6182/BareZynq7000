@@ -16,7 +16,7 @@ target_link_libraries(usb_cdc_speed_test
     barezynq_platform
 )
 
-barezynq_gcc_arm_gen_binary(
+barezynq_add_firmware(
     usb_cdc_speed_test
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
 )

@@ -28,7 +28,7 @@ target_link_libraries(app
     barezynq_platform
 )
 
-barezynq_gcc_arm_gen_binary(
+barezynq_add_firmware(
     app
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
 )

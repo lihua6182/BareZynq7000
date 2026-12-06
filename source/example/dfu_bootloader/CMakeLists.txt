@@ -19,7 +19,7 @@ target_link_libraries(dfu_bootloader
     barezynq_platform
 )
 
-barezynq_gcc_arm_gen_binary(
+barezynq_add_firmware(
     dfu_bootloader
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
 )
