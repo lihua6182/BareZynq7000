@@ -96,6 +96,30 @@
                 "clear": true
             },
             "problemMatcher": []
+        },
+        {
+            "label": "DFU",
+            "type": "shell",
+            "command": "dfu-util -d ,ffff:df11 -a 0 -s 0xFC020000:will-reset -D \"${input:dfuBin}\"",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": [
+                        "/d",
+                        "/c"
+                    ]
+                }
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": []
         }
     ],
     "inputs": [
@@ -116,6 +140,8 @@
                 "build/debug/source/app/dfu_bootloader/dfu_bootloader.elf",
                 "build/release/source/app/hello_dfu/hello_dfu.elf",
                 "build/debug/source/app/hello_dfu/hello_dfu.elf",
+                "build/release/source/app/ocm_bench_dfu/ocm_bench_dfu.elf",
+                "build/debug/source/app/ocm_bench_dfu/ocm_bench_dfu.elf",
                 "build/release/source/app/usb_cdc_speed_test/usb_cdc_speed_test.elf",
                 "build/debug/source/app/usb_cdc_speed_test/usb_cdc_speed_test.elf"
             ],
@@ -132,10 +158,24 @@
                 "build/debug/source/app/dfu_bootloader/dfu_bootloader.hex",
                 "build/release/source/app/hello_dfu/hello_dfu.hex",
                 "build/debug/source/app/hello_dfu/hello_dfu.hex",
+                "build/release/source/app/ocm_bench_dfu/ocm_bench_dfu.hex",
+                "build/debug/source/app/ocm_bench_dfu/ocm_bench_dfu.hex",
                 "build/release/source/app/usb_cdc_speed_test/usb_cdc_speed_test.hex",
                 "build/debug/source/app/usb_cdc_speed_test/usb_cdc_speed_test.hex"
             ],
             "default": "build/release/source/app/hello/hello.hex"
+        },
+        {
+            "id": "dfuBin",
+            "type": "pickString",
+            "description": "选择 DFU 升级镜像",
+            "options": [
+                "build/release/source/app/hello_dfu/hello_dfu.bin",
+                "build/debug/source/app/hello_dfu/hello_dfu.bin",
+                "build/release/source/app/ocm_bench_dfu/ocm_bench_dfu.bin",
+                "build/debug/source/app/ocm_bench_dfu/ocm_bench_dfu.bin"
+            ],
+            "default": "build/release/source/app/hello_dfu/hello_dfu.bin"
         }
     ]
 }

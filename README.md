@@ -62,7 +62,7 @@ dfu（app/common/dfu）位于 board 之上，供 dfu_bootloader、hello_dfu、oc
 - `source/app/ocm_bench_dfu/ocm_bench_dfu.elf|bin|hex`
 - `source/app/dfu_bootloader/dfu_bootloader.elf|bin|hex`
 
-VS Code 的 `Bitstream` / `Flash` / `Reset` / `RTT` 任务已按上述路径配置。
+VS Code 的 `Bitstream` / `Flash` / `Reset` / `RTT` / `DFU` 任务已按上述路径配置。`DFU` 任务通过 USB DFU 升级应用分区，需要板子先运行 `dfu_bootloader`（可通过 `RTT` 任务向 `hello_dfu` 发送 `dfu` 进入 DFU 模式）。
 
 ## 前置生成物
 
