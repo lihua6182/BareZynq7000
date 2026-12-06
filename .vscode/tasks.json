@@ -28,7 +28,7 @@
         {
             "label": "Flash",
             "type": "shell",
-            "command": "probe-rs download --chip X7Z --protocol jtag --speed 1000 --verify --binary-format hex \"${input:flashHex}\" && py \"tools/flash_qspi.py\" --reset-only --reset ps",
+            "command": "py \"tools/flash_qspi.py\" \"${input:flashHex}\" --speed 1000 --reset pin",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "shell": {
