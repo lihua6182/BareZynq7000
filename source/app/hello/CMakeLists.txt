@@ -1,11 +1,11 @@
-add_executable(app)
+add_executable(hello)
 
-target_sources(app
+target_sources(hello
     PRIVATE
     main.c
 )
 
-target_link_libraries(app
+target_link_libraries(hello
     PRIVATE
     board
     runtime
@@ -16,7 +16,7 @@ target_link_libraries(app
 )
 
 barezynq_add_firmware(
-    app
+    hello
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_xip.ld"
 )
-barezynq_validate_boot_header(app)
+barezynq_validate_boot_header(hello)

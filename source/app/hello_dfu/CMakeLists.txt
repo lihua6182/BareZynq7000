@@ -1,12 +1,12 @@
-add_executable(app_dfu)
+add_executable(hello_dfu)
 
-target_sources(app_dfu
+target_sources(hello_dfu
     PRIVATE
     dfu_header.c
     main.c
 )
 
-target_link_libraries(app_dfu
+target_link_libraries(hello_dfu
     PRIVATE
     board
     runtime
@@ -18,6 +18,6 @@ target_link_libraries(app_dfu
 )
 
 barezynq_add_firmware(
-    app_dfu
+    hello_dfu
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_dfu_app.ld"
 )

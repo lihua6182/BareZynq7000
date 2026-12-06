@@ -3,7 +3,7 @@ add_executable(ocm_bench)
 target_sources(ocm_bench
     PRIVATE
     main.c
-    ../app_dfu/dfu_header.c
+    ../hello_dfu/dfu_header.c
 )
 
 target_link_libraries(ocm_bench

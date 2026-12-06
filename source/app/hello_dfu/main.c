@@ -30,7 +30,7 @@ int main(void) {
 
     board_init();
 
-    printf("app_dfu running at 0x%08lX\n", (unsigned long)DFU_APP_ADDR);
+    printf("hello_dfu running at 0x%08lX\n", (unsigned long)DFU_APP_ADDR);
     printf("type 'dfu' on RTT to reboot into DFU bootloader\n");
 
     for (;;) {
