@@ -100,7 +100,7 @@
         {
             "label": "DFU",
             "type": "shell",
-            "command": "dfu-util -d ,ffff:df11 -a 0 -s 0xFC020000:will-reset -D \"${input:dfuBin}\"",
+            "command": "dfu-util -d ,ffff:df11 -a 0 -s 0xFC020000:leave -D \"${input:dfuBin}\"",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "shell": {
