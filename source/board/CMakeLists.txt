@@ -23,4 +23,6 @@ target_link_libraries(board
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/board_pl_bitstream.c")
     target_sources(board INTERFACE board_pl_bitstream.c)
+else()
+    message(WARNING "board_pl_bitstream.c missing: run the Bitstream task")
 endif()

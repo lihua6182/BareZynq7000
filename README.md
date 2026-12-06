@@ -1,0 +1,60 @@
+# BareZynq7000
+
+Zynq-7000 裸机固件工程：Cortex-A9，QSPI XIP 启动，支持 DFU 升级。
+
+## 构建
+
+依赖：CMake ≥ 3.24、Ninja、`arm-none-eabi-gcc`（在 PATH 中，或通过 `SDK_TOOLCHAIN_PATH` 指定其 bin 目录）。
+
+```bat
+cmake --preset BareZynq7000-Release
+cmake --build --preset BareZynq7000-Release
+```
+
+Debug 构建把 `Release` 换成 `Debug` 即可。请使用预设构建，直接 `cmake -B build` 会在配置阶段报错（交叉工具链必须由预设提供）。
+
+## 目录结构
+
+```
+cmake/
+  modules/            构建辅助模块（platform 选项、固件产物生成）
+  toolchains/         交叉工具链文件
+source/
+  soc/                芯片层：启动、时钟、中断、时基、MMU
+    regs/             按外设拆分的寄存器定义
+  driver/             外设驱动：只做寄存器原语，不含策略
+  middleware/         第三方中间件（CherryUSB、LZMA）
+  board/              板级支持：RTT 控制台、LED/MIO、USB PHY、PL 加载
+  runtime/            newlib 系统调用桩与堆实现
+  dfu/                固件升级策略：触发、镜像校验、跳转
+  apps/               应用镜像（hello、dfu_app、ocm_bench、usb_cdc_speed_test）
+  bootloader/         DFU bootloader 镜像
+scripts/linker/       链接脚本
+tools/                位流转换、烧写、校验等主机脚本
+```
+
+## 依赖方向
+
+```
+soc ← driver ← board ← apps / bootloader
+middleware 独立（不依赖项目头文件）
+runtime 只依赖工具链
+dfu 位于 board 之上，供 bootloader 与升级应用共用
+```
+
+- 驱动层不调用板级代码，不打印、不做业务决策；
+- 应用镜像可以使用 `board`、`soc`、`driver` 的公开头文件；`middleware` 仅通过其对外 API 使用（USB 类驱动暴露 `usbd_*` 头属正常用法）；
+- 新增外设寄存器定义放 `source/soc/regs/`，驱动头文件按需包含，不再直接包含 `zynq_soc.h`（聚合头保留给需要多个外设的实现文件）。
+
+## 产物与烧写
+
+构建产物位于 `build/<Debug|Release>/`，例如：
+
+- `source/apps/hello/app.elf|bin|hex`
+- `source/bootloader/dfu_bootloader/dfu_bootloader.elf|bin|hex`
+
+VS Code 的 `Bitstream` / `Flash` / `Reset` / `RTT` 任务已按上述路径配置。
+
+## 前置生成物
+
+`source/board/board_pl_bitstream.c`、`board_pl_bitstream.h` 由 `tools/convert_bitstream.py` 生成（已 gitignore）。全新克隆第一次构建前先运行 VS Code 的 **Bitstream** 任务（输入 `source/board/bitstream.bin`），否则启用 PL 的镜像会编译失败；只构建 `BOARD_PL_ENABLE=0` 的 bootloader 不受影响。
