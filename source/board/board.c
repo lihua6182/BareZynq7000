@@ -4,10 +4,11 @@
 
 #include "board_rtt.h"
 #include "zynq_clock.h"
+#include "zynq_irq.h"
 #include "zynq_mio.h"
+#include "zynq_tick.h"
 #if BOARD_PL_ENABLE
 #include "board_pl_bitstream.h"
-#include "zynq_tick.h"
 #endif
 
 int _write(int file, char* ptr, int len) {
@@ -95,6 +96,9 @@ static void board_pl_init(void) {
 #endif
 
 void board_init(void) {
+    irq_enable_global();
+    tick_start();
+
     board_rtt_init();
     board_print_banner();
     board_print_clocks();

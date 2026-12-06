@@ -54,6 +54,10 @@ void irq_init(void) {
     gicc->pmr = 0xFFU;
     gicd->ctlr |= 1U;
     gicc->ctlr = (1U << 0) | (1U << 1) | (1U << 2);
+}
+
+void irq_enable_global(void) {
+    dsb();
     asm volatile("cpsie i" ::: "memory");
 }
 

@@ -24,12 +24,15 @@ void tick_init(void) {
     ttc0->clock_control_1 = 0x1U;
     ttc0->interval_counter_1 = (clocks.cpu_1x / 2U / 1000U) - 1U;
 
-    if (irq_attach(ttc0_timer0_irq, tick_irq_handler) == 0) {
-        irq_enable(ttc0_timer0_irq);
-        ttc0->interrupt_enable_1 = 1U;
-    }
+    (void)irq_attach(ttc0_timer0_irq, tick_irq_handler);
 
     ttc0->counter_control_1 = (1U << 1) | (1U << 2);
+}
+
+void tick_start(void) {
+    ttc0->interrupt_enable_1 = 1U;
+    (void)ttc0->interrupt_register_1;
+    irq_enable(ttc0_timer0_irq);
 }
 
 void tick_mdelay(uint32_t ms) {

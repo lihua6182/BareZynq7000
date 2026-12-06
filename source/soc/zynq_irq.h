@@ -99,6 +99,8 @@ void irq_detach(uint32_t id);
 
 void irq_init(void);
 
+void irq_enable_global(void);
+
 void irq_enable(uint32_t id);
 
 void irq_disable(uint32_t id);
