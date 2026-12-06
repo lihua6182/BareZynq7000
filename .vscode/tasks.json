@@ -110,32 +110,32 @@
             "type": "pickString",
             "description": "选择固件ELF",
             "options": [
-                "build/release/source/app/app.elf",
-                "build/debug/source/app/app.elf",
-                "build/release/source/example/dfu_bootloader/dfu_bootloader.elf",
-                "build/debug/source/example/dfu_bootloader/dfu_bootloader.elf",
-                "build/release/source/example/dfu_app/dfu_app.elf",
-                "build/debug/source/example/dfu_app/dfu_app.elf",
-                "build/release/source/example/usb_cdc_speed_test/usb_cdc_speed_test.elf",
-                "build/debug/source/example/usb_cdc_speed_test/usb_cdc_speed_test.elf"
+                "build/release/source/apps/hello/app.elf",
+                "build/debug/source/apps/hello/app.elf",
+                "build/release/source/bootloader/dfu_bootloader/dfu_bootloader.elf",
+                "build/debug/source/bootloader/dfu_bootloader/dfu_bootloader.elf",
+                "build/release/source/apps/dfu_app/dfu_app.elf",
+                "build/debug/source/apps/dfu_app/dfu_app.elf",
+                "build/release/source/apps/usb_cdc_speed_test/usb_cdc_speed_test.elf",
+                "build/debug/source/apps/usb_cdc_speed_test/usb_cdc_speed_test.elf"
             ],
-            "default": "build/release/source/app/app.elf"
+            "default": "build/release/source/apps/hello/app.elf"
         },
         {
             "id": "flashHex",
             "type": "pickString",
             "description": "选择要烧写的镜像",
             "options": [
-                "build/release/source/app/app.hex",
-                "build/debug/source/app/app.hex",
-                "build/release/source/example/dfu_bootloader/dfu_bootloader.hex",
-                "build/debug/source/example/dfu_bootloader/dfu_bootloader.hex",
-                "build/release/source/example/dfu_app/dfu_app.hex",
-                "build/debug/source/example/dfu_app/dfu_app.hex",
-                "build/release/source/example/usb_cdc_speed_test/usb_cdc_speed_test.hex",
-                "build/debug/source/example/usb_cdc_speed_test/usb_cdc_speed_test.hex"
+                "build/release/source/apps/hello/app.hex",
+                "build/debug/source/apps/hello/app.hex",
+                "build/release/source/bootloader/dfu_bootloader/dfu_bootloader.hex",
+                "build/debug/source/bootloader/dfu_bootloader/dfu_bootloader.hex",
+                "build/release/source/apps/dfu_app/dfu_app.hex",
+                "build/debug/source/apps/dfu_app/dfu_app.hex",
+                "build/release/source/apps/usb_cdc_speed_test/usb_cdc_speed_test.hex",
+                "build/debug/source/apps/usb_cdc_speed_test/usb_cdc_speed_test.hex"
             ],
-            "default": "build/release/source/app/app.hex"
+            "default": "build/release/source/apps/hello/app.hex"
         }
     ]
 }
