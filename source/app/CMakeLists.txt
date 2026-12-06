@@ -1,4 +1,4 @@
-add_subdirectory(dfu)
+add_subdirectory(common)
 add_subdirectory(hello)
 add_subdirectory(hello_dfu)
 add_subdirectory(ocm_bench_dfu)
