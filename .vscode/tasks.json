@@ -110,8 +110,8 @@
             "type": "pickString",
             "description": "选择固件ELF",
             "options": [
-                "build/release/source/app/app.elf",
-                "build/debug/source/app/app.elf",
+                "build/release/source/app/app/app.elf",
+                "build/debug/source/app/app/app.elf",
                 "build/release/source/app/dfu_bootloader/dfu_bootloader.elf",
                 "build/debug/source/app/dfu_bootloader/dfu_bootloader.elf",
                 "build/release/source/app/app_dfu/app_dfu.elf",
@@ -119,15 +119,15 @@
                 "build/release/source/app/usb_cdc_speed_test/usb_cdc_speed_test.elf",
                 "build/debug/source/app/usb_cdc_speed_test/usb_cdc_speed_test.elf"
             ],
-            "default": "build/release/source/app/app.elf"
+            "default": "build/release/source/app/app/app.elf"
         },
         {
             "id": "flashHex",
             "type": "pickString",
             "description": "选择要烧写的镜像",
             "options": [
-                "build/release/source/app/app.hex",
-                "build/debug/source/app/app.hex",
+                "build/release/source/app/app/app.hex",
+                "build/debug/source/app/app/app.hex",
                 "build/release/source/app/dfu_bootloader/dfu_bootloader.hex",
                 "build/debug/source/app/dfu_bootloader/dfu_bootloader.hex",
                 "build/release/source/app/app_dfu/app_dfu.hex",
@@ -135,7 +135,7 @@
                 "build/release/source/app/usb_cdc_speed_test/usb_cdc_speed_test.hex",
                 "build/debug/source/app/usb_cdc_speed_test/usb_cdc_speed_test.hex"
             ],
-            "default": "build/release/source/app/app.hex"
+            "default": "build/release/source/app/app/app.hex"
         }
     ]
 }
