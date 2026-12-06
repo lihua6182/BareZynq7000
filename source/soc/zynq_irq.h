@@ -1,7 +1,7 @@
 #ifndef ZYNQ_IRQ_H
 #define ZYNQ_IRQ_H
 
-#include "zynq_soc.h"
+#include <stdint.h>
 
 typedef void (*irq_handler_t)(void);
 

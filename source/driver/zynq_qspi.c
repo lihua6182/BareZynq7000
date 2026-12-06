@@ -3,6 +3,10 @@
 #include <stddef.h>
 
 #include "zynq_cache.h"
+#include "zynq_common.h"
+#include "regs/base.h"
+#include "regs/qspi.h"
+#include "regs/slcr.h"
 
 #define QSPI_CMD_WREN      (0x06U)
 #define QSPI_CMD_RDSR      (0x05U)

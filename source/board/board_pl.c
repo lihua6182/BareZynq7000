@@ -4,6 +4,10 @@
 
 #include "lzma_stream.h"
 #include "zynq_cache.h"
+
+#include "zynq_common.h"
+#include "regs/devcfg.h"
+#include "regs/slcr.h"
 #include "zynq_pcap.h"
 
 #define RESET_PULSE_LOOPS (1024U)

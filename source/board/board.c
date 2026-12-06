@@ -7,6 +7,8 @@
 #include "zynq_irq.h"
 #include "zynq_mio.h"
 #include "zynq_tick.h"
+#include "regs/devcfg.h"
+#include "regs/qspi.h"
 #if BOARD_PL_ENABLE
 #include "board_pl_bitstream.h"
 #endif

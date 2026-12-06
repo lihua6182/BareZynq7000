@@ -1,7 +1,10 @@
 #ifndef ZYNQ_MIO_H
 #define ZYNQ_MIO_H
 
-#include "zynq_soc.h"
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "regs/slcr.h"
 
 #define MIO_PIN_COUNT (118U)
 

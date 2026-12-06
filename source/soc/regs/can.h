@@ -1,0 +1,179 @@
+#ifndef ZYNQ_REGS_CAN_H
+#define ZYNQ_REGS_CAN_H
+
+#include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define CAN0_BASE    (0xE0008000U)
+#define CAN1_BASE    (0xE0009000U)
+struct can {
+    volatile uint32_t srr;
+    volatile uint32_t msr;
+    volatile uint32_t brpr;
+    volatile uint32_t btr;
+    volatile const uint32_t ecr;
+    volatile uint32_t esr;
+    volatile uint32_t sr;
+    volatile uint32_t isr;
+    volatile uint32_t ier;
+    volatile uint32_t icr;
+    volatile uint32_t tcr;
+    volatile uint32_t wir;
+    volatile uint32_t txfifo_id;
+    volatile uint32_t txfifo_dlc;
+    volatile uint32_t txfifo_dw1;
+    volatile uint32_t txfifo_dw2;
+    volatile uint32_t txhpb_id;
+    volatile uint32_t txhpb_dlc;
+    volatile uint32_t txhpb_dw1;
+    volatile uint32_t txhpb_dw2;
+    volatile const uint32_t rxfifo_id;
+    volatile uint32_t rxfifo_dlc;
+    volatile uint32_t rxfifo_dw1;
+    volatile uint32_t rxfifo_dw2;
+    volatile uint32_t afr;
+    volatile uint32_t afmr1;
+    volatile uint32_t afir1;
+    volatile uint32_t afmr2;
+    volatile uint32_t afir2;
+    volatile uint32_t afmr3;
+    volatile uint32_t afir3;
+    volatile uint32_t afmr4;
+    volatile uint32_t afir4;
+};
+
+#define can0    ((struct can*)CAN0_BASE)
+#define can1    ((struct can*)CAN1_BASE)
+#define CAN_SRR_SRST_Pos (0U)
+#define CAN_SRR_SRST_Msk (0x1U)
+#define CAN_SRR_CEN_Pos  (1U)
+#define CAN_SRR_CEN_Msk  (0x2U)
+#define CAN_MSR_SLEEP_Pos (0U)
+#define CAN_MSR_SLEEP_Msk (0x1U)
+#define CAN_MSR_LBACK_Pos (1U)
+#define CAN_MSR_LBACK_Msk (0x2U)
+#define CAN_MSR_SNOOP_Pos (2U)
+#define CAN_MSR_SNOOP_Msk (0x4U)
+#define CAN_BRPR_BRP_Pos (0U)
+#define CAN_BRPR_BRP_Msk (0xFFU)
+#define CAN_BTR_TS1_Pos (0U)
+#define CAN_BTR_TS1_Msk (0xFU)
+#define CAN_BTR_TS2_Pos (4U)
+#define CAN_BTR_TS2_Msk (0x70U)
+#define CAN_BTR_SJW_Pos (7U)
+#define CAN_BTR_SJW_Msk (0x180U)
+#define CAN_ECR_TEC_Pos (0U)
+#define CAN_ECR_TEC_Msk (0xFFU)
+#define CAN_ECR_REC_Pos (8U)
+#define CAN_ECR_REC_Msk (0xFF00U)
+#define CAN_ESR_CRCER_Pos (0U)
+#define CAN_ESR_CRCER_Msk (0x1U)
+#define CAN_ESR_FMER_Pos  (1U)
+#define CAN_ESR_FMER_Msk  (0x2U)
+#define CAN_ESR_STER_Pos  (2U)
+#define CAN_ESR_STER_Msk  (0x4U)
+#define CAN_ESR_BERR_Pos  (3U)
+#define CAN_ESR_BERR_Msk  (0x8U)
+#define CAN_ESR_ACKER_Pos (4U)
+#define CAN_ESR_ACKER_Msk (0x10U)
+#define CAN_SR_CONFIG_Pos (0U)
+#define CAN_SR_CONFIG_Msk (0x1U)
+#define CAN_SR_LBACK_Pos  (1U)
+#define CAN_SR_LBACK_Msk  (0x2U)
+#define CAN_SR_SLEEP_Pos  (2U)
+#define CAN_SR_SLEEP_Msk  (0x4U)
+#define CAN_SR_NORMAL_Pos (3U)
+#define CAN_SR_NORMAL_Msk (0x8U)
+#define CAN_SR_BIDLE_Pos  (4U)
+#define CAN_SR_BIDLE_Msk  (0x10U)
+#define CAN_SR_BBSY_Pos   (5U)
+#define CAN_SR_BBSY_Msk   (0x20U)
+#define CAN_SR_ERRWRN_Pos (6U)
+#define CAN_SR_ERRWRN_Msk (0x40U)
+#define CAN_SR_ESTAT_Pos  (7U)
+#define CAN_SR_ESTAT_Msk  (0x180U)
+#define CAN_SR_TXBFLL_Pos (9U)
+#define CAN_SR_TXBFLL_Msk (0x200U)
+#define CAN_SR_TXFLL_Pos  (10U)
+#define CAN_SR_TXFLL_Msk  (0x400U)
+#define CAN_SR_ACFBSY_Pos (11U)
+#define CAN_SR_ACFBSY_Msk (0x800U)
+#define CAN_SR_SNOOP_Pos  (12U)
+#define CAN_SR_SNOOP_Msk  (0x1000U)
+#define CAN_IXR_ARBLST_Pos   (0U)
+#define CAN_IXR_ARBLST_Msk   (0x1U)
+#define CAN_IXR_TXOK_Pos     (1U)
+#define CAN_IXR_TXOK_Msk     (0x2U)
+#define CAN_IXR_TXFLL_Pos    (2U)
+#define CAN_IXR_TXFLL_Msk    (0x4U)
+#define CAN_IXR_TXBFLL_Pos   (3U)
+#define CAN_IXR_TXBFLL_Msk   (0x8U)
+#define CAN_IXR_RXOK_Pos     (4U)
+#define CAN_IXR_RXOK_Msk     (0x10U)
+#define CAN_IXR_RXUFLW_Pos   (5U)
+#define CAN_IXR_RXUFLW_Msk   (0x20U)
+#define CAN_IXR_RXOFLW_Pos   (6U)
+#define CAN_IXR_RXOFLW_Msk   (0x40U)
+#define CAN_IXR_RXNEMP_Pos   (7U)
+#define CAN_IXR_RXNEMP_Msk   (0x80U)
+#define CAN_IXR_ERROR_Pos    (8U)
+#define CAN_IXR_ERROR_Msk    (0x100U)
+#define CAN_IXR_BSOFF_Pos    (9U)
+#define CAN_IXR_BSOFF_Msk    (0x200U)
+#define CAN_IXR_SLP_Pos      (10U)
+#define CAN_IXR_SLP_Msk      (0x400U)
+#define CAN_IXR_WKUP_Pos     (11U)
+#define CAN_IXR_WKUP_Msk     (0x800U)
+#define CAN_IXR_RXFWMFLL_Pos (12U)
+#define CAN_IXR_RXFWMFLL_Msk (0x1000U)
+#define CAN_IXR_TXFWMEMP_Pos (13U)
+#define CAN_IXR_TXFWMEMP_Msk (0x2000U)
+#define CAN_IXR_TXFEMP_Pos   (14U)
+#define CAN_IXR_TXFEMP_Msk   (0x4000U)
+#define CAN_TCR_CTS_Pos (0U)
+#define CAN_TCR_CTS_Msk (0x1U)
+#define CAN_WIR_FW_Pos (0U)
+#define CAN_WIR_FW_Msk (0x3FU)
+#define CAN_WIR_EW_Pos (8U)
+#define CAN_WIR_EW_Msk (0x3F00U)
+#define CAN_IDR_RTR_Pos (0U)
+#define CAN_IDR_RTR_Msk (0x1U)
+#define CAN_IDR_ID2_Pos (1U)
+#define CAN_IDR_ID2_Msk (0x7FFFEU)
+#define CAN_IDR_IDE_Pos (19U)
+#define CAN_IDR_IDE_Msk (0x80000U)
+#define CAN_IDR_SRR_Pos (20U)
+#define CAN_IDR_SRR_Msk (0x100000U)
+#define CAN_IDR_ID1_Pos (21U)
+#define CAN_IDR_ID1_Msk (0xFFE00000U)
+#define CAN_DLCR_TIMESTAMP_Pos (0U)
+#define CAN_DLCR_TIMESTAMP_Msk (0xFFFFU)
+#define CAN_DLCR_DLC_Pos       (28U)
+#define CAN_DLCR_DLC_Msk       (0xF0000000U)
+#define CAN_DW1R_DB3_Pos (0U)
+#define CAN_DW1R_DB3_Msk (0xFFU)
+#define CAN_DW1R_DB2_Pos (8U)
+#define CAN_DW1R_DB2_Msk (0xFF00U)
+#define CAN_DW1R_DB1_Pos (16U)
+#define CAN_DW1R_DB1_Msk (0xFF0000U)
+#define CAN_DW1R_DB0_Pos (24U)
+#define CAN_DW1R_DB0_Msk (0xFF000000U)
+#define CAN_DW2R_DB7_Pos (0U)
+#define CAN_DW2R_DB7_Msk (0xFFU)
+#define CAN_DW2R_DB6_Pos (8U)
+#define CAN_DW2R_DB6_Msk (0xFF00U)
+#define CAN_DW2R_DB5_Pos (16U)
+#define CAN_DW2R_DB5_Msk (0xFF0000U)
+#define CAN_DW2R_DB4_Pos (24U)
+#define CAN_DW2R_DB4_Msk (0xFF000000U)
+#define CAN_AFR_UAF1_Pos (0U)
+#define CAN_AFR_UAF1_Msk (0x1U)
+#define CAN_AFR_UAF2_Pos (1U)
+#define CAN_AFR_UAF2_Msk (0x2U)
+#define CAN_AFR_UAF3_Pos (2U)
+#define CAN_AFR_UAF3_Msk (0x4U)
+#define CAN_AFR_UAF4_Pos (3U)
+#define CAN_AFR_UAF4_Msk (0x8U)
+
+#endif

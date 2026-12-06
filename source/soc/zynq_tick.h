@@ -1,7 +1,7 @@
 #ifndef ZYNQ_TICK_H
 #define ZYNQ_TICK_H
 
-#include "zynq_soc.h"
+#include <stdint.h>
 
 void tick_init(void);
 void tick_start(void);

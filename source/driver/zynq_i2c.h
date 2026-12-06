@@ -1,7 +1,10 @@
 #ifndef ZYNQ_I2C_H
 #define ZYNQ_I2C_H
 
-#include "zynq_soc.h"
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "regs/i2c.h"
 
 #define I2C_SCL_MAX      (400000U)
 #define I2C_MAX_TRANSFER (0xFFU)

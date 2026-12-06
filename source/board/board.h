@@ -1,7 +1,9 @@
 #ifndef BOARD_H
 #define BOARD_H
 
-#include "zynq_soc.h"
+#include <stdint.h>
+
+#include "regs/usb.h"
 
 #ifndef BOARD_PL_ENABLE
 #define BOARD_PL_ENABLE 1

@@ -3,8 +3,6 @@
 
 #include <stdint.h>
 
-#include "zynq_soc.h"
-
 #define QSPI_FLASH_PAGE_SIZE   (256U)
 #define QSPI_FLASH_SECTOR_SIZE (4096U)
 #define QSPI_FLASH_BLOCK_SIZE  (65536U)

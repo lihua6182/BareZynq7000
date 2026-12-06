@@ -1,6 +1,7 @@
 #include "dfu_boot.h"
 
 #include "zynq_cache.h"
+#include "zynq_soc.h"
 
 /* SLCR.REBOOT_STATUS[31:24] persists across PSS_RST_CTRL soft resets. */
 #define DFU_TRIGGER_MAGIC (0xDFU)

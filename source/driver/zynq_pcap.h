@@ -4,8 +4,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "zynq_soc.h"
-
 enum pcap_status {
     PCAP_OK = 0,
     PCAP_ERR_NO_POWER,

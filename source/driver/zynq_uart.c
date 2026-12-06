@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "zynq_clock.h"
+#include "regs/slcr.h"
 
 #define UART0_CLK_GATE_BIT (1U << 20)
 #define UART1_CLK_GATE_BIT (1U << 21)

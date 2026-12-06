@@ -1,7 +1,8 @@
 #ifndef ZYNQ_CLOCK_H
 #define ZYNQ_CLOCK_H
 
-#include "zynq_soc.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 struct clock_freqs {
     uint32_t ps_clk;

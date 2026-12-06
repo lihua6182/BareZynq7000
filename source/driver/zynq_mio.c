@@ -2,6 +2,9 @@
 
 #include <stddef.h>
 
+#include "regs/gpio.h"
+#include "regs/slcr.h"
+
 #define MIO_CLK_GATE_BIT (1U << 22)
 
 static volatile uint32_t* mio_reg_at(uint32_t byte_offset) {

@@ -1,5 +1,7 @@
 #include "zynq_clock.h"
 
+#include "zynq_soc.h"
+
 static uint32_t pll_freq_from_ctrl(uint32_t ctrl) {
     uint32_t fdiv = (ctrl >> 12) & 0x7FU;
 

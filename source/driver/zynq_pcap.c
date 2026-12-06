@@ -1,5 +1,10 @@
 #include "zynq_pcap.h"
 
+#include "zynq_common.h"
+
+#include "regs/devcfg.h"
+#include "regs/slcr.h"
+
 #define PCAP_CLK_CTRL_CLKACT     (0x1U)
 #define PCAP_INIT_POLL_LIMIT     (8000000U)
 #define PCAP_DMA_DONE_POLL_LIMIT (60000000U)

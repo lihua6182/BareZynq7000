@@ -2,6 +2,7 @@
 
 #include "zynq_clock.h"
 #include "zynq_irq.h"
+#include "regs/ttc.h"
 
 static volatile uint32_t tick_ms;
 

@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#include "zynq_soc.h"
+#include <stdint.h>
 
 enum pl_status {
     PL_OK = 0,

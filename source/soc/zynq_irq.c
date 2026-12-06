@@ -2,6 +2,9 @@
 
 #include <stddef.h>
 
+#include "regs/gic.h"
+#include "zynq_common.h"
+
 #define IRQ_DEFAULT_PRIORITY (0xA0U)
 
 static irq_handler_t irq_handlers[IRQ_ID_COUNT];

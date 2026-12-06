@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "zynq_soc.h"
+#include "regs/base.h"
 
 #define DFU_APP_OFFSET  (0x00020000U)
 #define DFU_APP_ADDR    (LQSPI_BASE + DFU_APP_OFFSET)

@@ -1,7 +1,10 @@
 #ifndef ZYNQ_UART_H
 #define ZYNQ_UART_H
 
-#include "zynq_soc.h"
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "regs/uart.h"
 
 #define UART_DATABITS_6 (6U)
 #define UART_DATABITS_7 (7U)

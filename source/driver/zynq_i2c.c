@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "zynq_clock.h"
+#include "regs/slcr.h"
 
 #define I2C0_CLK_GATE_BIT (1U << 18)
 #define I2C1_CLK_GATE_BIT (1U << 19)
