@@ -4,8 +4,6 @@ target_sources(dfu_app
     PRIVATE
     dfu_header.c
     main.c
-    ../../app/syscalls.c
-    ../../app/sysmem.c
 )
 
 target_compile_features(dfu_app PRIVATE c_std_23)
@@ -13,6 +11,10 @@ target_compile_features(dfu_app PRIVATE c_std_23)
 target_link_libraries(dfu_app
     PRIVATE
     board
+    app_runtime
+    soc
+    driver
+    lzma
 )
 
 function_gcc_arm_gen_binary(

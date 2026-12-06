@@ -1,10 +1,18 @@
+add_library(app_runtime OBJECT)
+
+target_sources(app_runtime
+    PRIVATE
+    syscalls.c
+    sysmem.c
+)
+
+target_compile_features(app_runtime PRIVATE c_std_23)
+
 add_executable(app)
 
 target_sources(app
     PRIVATE
     main.c
-    syscalls.c
-    sysmem.c
 )
 
 target_compile_features(app PRIVATE c_std_23)
@@ -12,6 +20,10 @@ target_compile_features(app PRIVATE c_std_23)
 target_link_libraries(app
     PRIVATE
     board
+    app_runtime
+    soc
+    driver
+    lzma
 )
 
 function_gcc_arm_gen_binary(

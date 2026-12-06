@@ -1,7 +1,7 @@
-add_library(soc INTERFACE)
+add_library(soc OBJECT)
 
 target_sources(soc
-    INTERFACE
+    PRIVATE
     zynq_boot_header.c
     zynq_clock.c
     zynq_tick.c
@@ -11,6 +11,8 @@ target_sources(soc
 )
 
 target_include_directories(soc
-    INTERFACE
-    .
+    PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
 )
+
+target_compile_features(soc PRIVATE c_std_23)

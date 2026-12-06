@@ -1,21 +1,23 @@
-add_library(lzma INTERFACE)
+add_library(lzma OBJECT)
 
 target_sources(lzma
-    INTERFACE
+    PRIVATE
     lzma/lzma_stream.c
     lzma/sdk/LzmaDec.c
 )
 
 target_include_directories(lzma
-    INTERFACE
-    lzma
-    lzma/sdk
+    PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/lzma"
+    "${CMAKE_CURRENT_SOURCE_DIR}/lzma/sdk"
 )
 
-add_library(cherryusb INTERFACE)
+target_compile_features(lzma PRIVATE c_std_23)
+
+add_library(cherryusb OBJECT)
 
 target_sources(cherryusb
-    INTERFACE
+    PRIVATE
     cherryusb/core/usbd_core.c
     cherryusb/class/cdc/usbd_cdc_acm.c
     cherryusb/class/dfu/usbd_dfu.c
@@ -23,11 +25,13 @@ target_sources(cherryusb
 )
 
 target_include_directories(cherryusb
-    INTERFACE
-    cherryusb
-    cherryusb/core
-    cherryusb/common
-    cherryusb/class/cdc
-    cherryusb/class/dfu
-    cherryusb/port/chipidea
+    PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/core"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/common"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/class/cdc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/class/dfu"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/port/chipidea"
 )
+
+target_compile_features(cherryusb PRIVATE c_std_23)
