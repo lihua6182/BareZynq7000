@@ -28,7 +28,7 @@
         {
             "label": "Flash",
             "type": "shell",
-            "command": "probe-rs download --chip X7Z --protocol jtag --speed 10000 --binary-format hex \"${input:flashHex}\" && py \"tools/flash_qspi.py\" --reset-only --reset ps",
+            "command": "probe-rs download --chip X7Z --protocol jtag --speed 1000 --verify --binary-format hex \"${input:flashHex}\" && py \"tools/flash_qspi.py\" --reset-only --reset ps",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "shell": {
@@ -76,7 +76,7 @@
         {
             "label": "RTT",
             "type": "shell",
-            "command": "probe-rs attach --chip X7Z --protocol jtag --speed 10000 \"${input:elfFile}\"",
+            "command": "probe-rs attach --chip X7Z --protocol jtag --speed 1000 \"${input:elfFile}\"",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "shell": {
