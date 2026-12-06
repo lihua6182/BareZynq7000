@@ -27,8 +27,8 @@ source/
   board/              板级支持：RTT 控制台、LED/MIO、USB PHY、PL 加载
   runtime/            newlib 系统调用桩与堆实现
   dfu/                固件升级策略：触发、镜像校验、跳转
-  apps/               应用镜像（hello、dfu_app、ocm_bench、usb_cdc_speed_test）
-  bootloader/         DFU bootloader 镜像
+  app/                所有镜像：app（默认应用）、app_dfu（DFU 引导的升级应用）、
+                      ocm_bench、usb_cdc_speed_test、dfu_bootloader
 scripts/linker/       链接脚本
 tools/                位流转换、烧写、校验等主机脚本
 ```
@@ -36,11 +36,13 @@ tools/                位流转换、烧写、校验等主机脚本
 ## 依赖方向
 
 ```
-soc ← driver ← board ← apps / bootloader
+soc ← driver ← board ← app 镜像
 middleware 独立（不依赖项目头文件）
 runtime 只依赖工具链
-dfu 位于 board 之上，供 bootloader 与升级应用共用
+dfu 位于 board 之上，供 dfu_bootloader 与 app_dfu 共用
 ```
+
+镜像命名约定：由 DFU bootloader 引导启动的应用镜像统一加 `_dfu` 后缀（如 `app_dfu`）。
 
 - 驱动层不调用板级代码，不打印、不做业务决策；
 - 应用镜像可以使用 `board`、`soc`、`driver` 的公开头文件；`middleware` 仅通过其对外 API 使用（USB 类驱动暴露 `usbd_*` 头属正常用法）；
@@ -50,8 +52,9 @@ dfu 位于 board 之上，供 bootloader 与升级应用共用
 
 构建产物位于 `build/<Debug|Release>/`，例如：
 
-- `source/apps/hello/app.elf|bin|hex`
-- `source/bootloader/dfu_bootloader/dfu_bootloader.elf|bin|hex`
+- `source/app/app.elf|bin|hex`
+- `source/app/app_dfu/app_dfu.elf|bin|hex`
+- `source/app/dfu_bootloader/dfu_bootloader.elf|bin|hex`
 
 VS Code 的 `Bitstream` / `Flash` / `Reset` / `RTT` 任务已按上述路径配置。
 
