@@ -1,15 +1,31 @@
-/.vs
-/.venv
-/build
-/doc/*
-!doc/code_notes.md
-/toolchain
+# 构建产物
+/build/
 
+# CMake 本机预设
 /CMakeUserPresets.json
 
+# 本地工具链
+/toolchain/
+
+# PL bitstream 生成物（tools/convert_bitstream.py 产出）
 /source/board/board_pl_bitstream.c
 /source/board/board_pl_bitstream.h
 
-__pycache__
+# Python 缓存 / 虚拟环境
+/.venv/
+__pycache__/
+*.py[cod]
 
-/.workbuddy
+# 本地参考资料（仅允许 doc/code_notes.md 入库）
+/doc/*
+!/doc/code_notes.md
+
+# 编辑器 / IDE 本地配置
+/.vs/
+/.workbuddy/
+/.vscode/settings.json
+
+# 操作系统杂项
+Thumbs.db
+desktop.ini
+.DS_Store
