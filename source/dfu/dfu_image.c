@@ -1,4 +1,4 @@
-#include "dfu_boot.h"
+#include "dfu_image.h"
 
 const struct dfu_app_header dfu_app_header
     __attribute__((section(".dfu_header"), used)) = {

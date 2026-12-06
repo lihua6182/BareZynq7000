@@ -3,7 +3,6 @@ add_executable(ocm_bench)
 target_sources(ocm_bench
     PRIVATE
     main.c
-    ../hello_dfu/dfu_header.c
 )
 
 target_link_libraries(ocm_bench
@@ -13,7 +12,7 @@ target_link_libraries(ocm_bench
     soc
     driver
     lzma
-    dfu
+    dfu_image
     barezynq_platform
 )
 

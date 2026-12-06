@@ -2,7 +2,6 @@ add_executable(hello_dfu)
 
 target_sources(hello_dfu
     PRIVATE
-    dfu_header.c
     main.c
 )
 
@@ -14,6 +13,7 @@ target_link_libraries(hello_dfu
     driver
     lzma
     dfu
+    dfu_image
     barezynq_platform
 )
 
