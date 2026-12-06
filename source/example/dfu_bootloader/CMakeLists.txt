@@ -11,7 +11,7 @@ target_compile_definitions(dfu_bootloader PRIVATE BOARD_PL_ENABLE=0)
 target_link_libraries(dfu_bootloader
     PRIVATE
     board
-    app_runtime
+    runtime
     soc
     driver
     lzma

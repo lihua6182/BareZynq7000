@@ -8,7 +8,7 @@ target_sources(usb_cdc_speed_test
 target_link_libraries(usb_cdc_speed_test
     PRIVATE
     board
-    app_runtime
+    runtime
     soc
     driver
     lzma

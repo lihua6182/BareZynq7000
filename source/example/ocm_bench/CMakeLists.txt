@@ -9,7 +9,7 @@ target_sources(ocm_bench
 target_link_libraries(ocm_bench
     PRIVATE
     board
-    app_runtime
+    runtime
     soc
     driver
     lzma

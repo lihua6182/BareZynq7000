@@ -9,7 +9,7 @@ target_sources(dfu_app
 target_link_libraries(dfu_app
     PRIVATE
     board
-    app_runtime
+    runtime
     soc
     driver
     lzma

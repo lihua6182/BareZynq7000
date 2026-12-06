@@ -1,16 +1,3 @@
-add_library(app_runtime OBJECT)
-
-target_sources(app_runtime
-    PRIVATE
-    syscalls.c
-    sysmem.c
-)
-
-target_link_libraries(app_runtime
-    PRIVATE
-    barezynq_platform
-)
-
 add_executable(app)
 
 target_sources(app
@@ -21,7 +8,7 @@ target_sources(app
 target_link_libraries(app
     PRIVATE
     board
-    app_runtime
+    runtime
     soc
     driver
     lzma
