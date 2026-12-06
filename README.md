@@ -30,7 +30,7 @@ source/
   app/                镜像目标，每个目标一个独立目录：
     hello/            默认应用（target hello）
     hello_dfu/        由 DFU bootloader 引导的升级应用（target hello_dfu）
-    ocm_bench/        OCM 带宽基准（target ocm_bench）
+    ocm_bench_dfu/    OCM 带宽基准，DFU 应用（target ocm_bench_dfu）
     usb_cdc_speed_test/ USB CDC 测速（target usb_cdc_speed_test）
     dfu_bootloader/   DFU bootloader（target dfu_bootloader）
 scripts/linker/       链接脚本
@@ -46,7 +46,7 @@ runtime 只依赖工具链
 dfu 位于 board 之上，供 dfu_bootloader 与 hello_dfu 共用
 ```
 
-镜像命名约定：由 DFU bootloader 引导启动的应用镜像统一加 `_dfu` 后缀（如 `hello_dfu`）。
+镜像命名约定：由 DFU bootloader 引导启动的应用镜像统一加 `_dfu` 后缀（如 `hello_dfu`、`ocm_bench_dfu`）。
 
 - 驱动层不调用板级代码，不打印、不做业务决策；
 - 应用镜像可以使用 `board`、`soc`、`driver` 的公开头文件；`middleware` 仅通过其对外 API 使用（USB 类驱动暴露 `usbd_*` 头属正常用法）；
@@ -58,6 +58,7 @@ dfu 位于 board 之上，供 dfu_bootloader 与 hello_dfu 共用
 
 - `source/app/hello/hello.elf|bin|hex`
 - `source/app/hello_dfu/hello_dfu.elf|bin|hex`
+- `source/app/ocm_bench_dfu/ocm_bench_dfu.elf|bin|hex`
 - `source/app/dfu_bootloader/dfu_bootloader.elf|bin|hex`
 
 VS Code 的 `Bitstream` / `Flash` / `Reset` / `RTT` 任务已按上述路径配置。

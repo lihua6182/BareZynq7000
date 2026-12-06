@@ -1,11 +1,11 @@
-add_executable(ocm_bench)
+add_executable(ocm_bench_dfu)
 
-target_sources(ocm_bench
+target_sources(ocm_bench_dfu
     PRIVATE
     main.c
 )
 
-target_link_libraries(ocm_bench
+target_link_libraries(ocm_bench_dfu
     PRIVATE
     board
     runtime
@@ -17,6 +17,6 @@ target_link_libraries(ocm_bench
 )
 
 barezynq_add_firmware(
-    ocm_bench
+    ocm_bench_dfu
     "${PROJECT_SOURCE_DIR}/scripts/linker/flash_dfu_app.ld"
 )

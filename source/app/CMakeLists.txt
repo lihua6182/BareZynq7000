@@ -1,5 +1,5 @@
 add_subdirectory(hello)
 add_subdirectory(hello_dfu)
-add_subdirectory(ocm_bench)
+add_subdirectory(ocm_bench_dfu)
 add_subdirectory(usb_cdc_speed_test)
 add_subdirectory(dfu_bootloader)
