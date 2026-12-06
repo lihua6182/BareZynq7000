@@ -68,6 +68,3 @@ VS Code 的 `Bitstream` / `Flash` / `Reset` / `RTT` 任务已按上述路径配�
 
 `source/board/board_pl_bitstream.c`、`board_pl_bitstream.h` 由 `tools/convert_bitstream.py` 生成（已 gitignore）。全新克隆第一次构建前先运行 VS Code 的 **Bitstream** 任务（输入 `source/board/bitstream.bin`），否则启用 PL 的镜像会编译失败；只构建 `BOARD_PL_ENABLE=0` 的 bootloader 不受影响。
 
-## 贡献者
-
-见 [CONTRIBUTORS.md](CONTRIBUTORS.md)。
