@@ -110,6 +110,8 @@ int dma_memcpy(void* dst, const void* src, uint32_t byte_count) {
         if (++count > DMA_EVENT_POLL_LIMIT) {
             dma_last_fault_type = dmac->ftc0;
             dma_last_fault_source = dmac->fsrc;
+            dma_init(); /* Stop the channel before its program buffer is reused. */
+            dsb();
             return -1;
         }
     }

@@ -9,6 +9,7 @@ target_sources(lzma
 target_include_directories(lzma
     PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/lzma"
+    PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/lzma/sdk"
 )
 
@@ -34,6 +35,7 @@ target_include_directories(cherryusb
     "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/common"
     "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/class/cdc"
     "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/class/dfu"
+    PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/cherryusb/port/chipidea"
 )
 

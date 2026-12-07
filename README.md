@@ -66,5 +66,7 @@ VS Code 的 `Bitstream` / `Flash` / `Reset` / `RTT` / `DFU` 任务已按上述�
 
 ## 前置生成物
 
-`source/board/board_pl_bitstream.c`、`board_pl_bitstream.h` 由 `tools/convert_bitstream.py` 生成（已 gitignore）。全新克隆第一次构建前先运行 VS Code 的 **Bitstream** 任务（输入 `source/board/bitstream.bin`），否则启用 PL 的镜像会编译失败；只构建 `BOARD_PL_ENABLE=0` 的 bootloader 不受影响。
+DFU 应用的 32 字节镜像头包含有效载荷长度和 CRC-32。构建会在导出 BIN 和 HEX 前填充 ELF 镜像头。新版 bootloader 会拒绝旧格式应用并进入 DFU，需要用新版构建产物更新应用。
+
+启用 PL 的固件会自动从 `source/board/bitstream.bin` 生成位流源文件和头文件，输出位于对应构建目录。可在配置时通过 `-DBAREZYNQ_BITSTREAM:FILEPATH=<路径>` 或 VS Code 的 **Bitstream** 任务选择其他位流。单独构建 `dfu_bootloader` 无需位流。
 

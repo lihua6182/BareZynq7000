@@ -1,7 +1,7 @@
 #ifndef ZYNQ_DMA_H
 #define ZYNQ_DMA_H
 
-#include "zynq_common.h"
+#include <stdint.h>
 
 #define DMA_MEMCPY_MAX_BYTES (496U * 64U)
 

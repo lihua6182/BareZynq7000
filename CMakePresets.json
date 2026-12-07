@@ -7,35 +7,32 @@
     },
     "configurePresets": [
         {
-            "name": "all_base",
+            "name": "gcc_arm_base",
             "hidden": true,
-            "binaryDir": "${sourceDir}/build",
+            "generator": "Ninja",
+            "toolchainFile": "./cmake/toolchains/arm-none-eabi-gcc.cmake",
             "cacheVariables": {
                 "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
             }
         },
         {
-            "name": "gcc_arm_base",
-            "hidden": true,
-            "inherits": "all_base",
-            "generator": "Ninja"
-        },
-        {
             "name": "BareZynq7000-Debug",
             "inherits": "gcc_arm_base",
             "binaryDir": "${sourceDir}/build/debug",
-            "toolchainFile": "./cmake/toolchains/arm-none-eabi-gcc.cmake",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug"
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_FLAGS_DEBUG": "-Og -ggdb3",
+                "CMAKE_ASM_FLAGS_DEBUG": "-ggdb3"
             }
         },
         {
             "name": "BareZynq7000-Release",
             "inherits": "gcc_arm_base",
             "binaryDir": "${sourceDir}/build/release",
-            "toolchainFile": "./cmake/toolchains/arm-none-eabi-gcc.cmake",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_FLAGS_RELEASE": "-O2 -ggdb3 -DNDEBUG",
+                "CMAKE_ASM_FLAGS_RELEASE": "-ggdb3 -DNDEBUG"
             }
         }
     ],

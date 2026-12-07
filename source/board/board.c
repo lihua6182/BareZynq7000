@@ -10,7 +10,7 @@
 #include "regs/devcfg.h"
 #include "regs/qspi.h"
 #if BOARD_PL_ENABLE
-#include "board_pl_bitstream.h"
+#include "generated/board_pl_bitstream.h"
 #endif
 
 int _write(int file, char* ptr, int len) {

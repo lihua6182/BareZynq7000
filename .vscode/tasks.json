@@ -4,7 +4,7 @@
         {
             "label": "Bitstream",
             "type": "shell",
-            "command": "py \"tools/convert_bitstream.py\" \"${input:bitstreamBin}\" \"source/board/board_pl_bitstream.c\" \"source/board/board_pl_bitstream.h\"",
+            "command": "cmake --preset ${input:bitstreamPreset} -DBAREZYNQ_BITSTREAM:FILEPATH=\"${input:bitstreamBin}\" && cmake --build --preset ${input:bitstreamPreset} --target board_bitstream",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "shell": {
@@ -123,6 +123,12 @@
         }
     ],
     "inputs": [
+        {
+            "id": "bitstreamPreset",
+            "type": "pickString",
+            "description": "选择位流构建配置",
+            "options": ["BareZynq7000-Release", "BareZynq7000-Debug"]
+        },
         {
             "id": "bitstreamBin",
             "type": "promptString",

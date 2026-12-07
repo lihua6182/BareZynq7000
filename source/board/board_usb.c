@@ -4,6 +4,7 @@
 #include "zynq_mio.h"
 #include "zynq_soc.h"
 #include "zynq_tick.h"
+#include "zynq_usb.h"
 
 extern void USBD_IRQHandler(uint8_t busid);
 
@@ -49,6 +50,11 @@ void usb_dc_low_level_init(uint8_t busid) {
 
     irq_attach(usb1_irq, usb_irq_entry);
     irq_enable(usb1_irq);
+}
+
+int usb_dc_check_phy(uint8_t busid) {
+    (void)busid;
+    return usb_phy_detect(BOARD_USB);
 }
 
 void usb_dc_low_level_deinit(uint8_t busid) {

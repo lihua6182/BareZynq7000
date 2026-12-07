@@ -12,7 +12,9 @@
 
 struct dfu_app_header {
     uint32_t magic;
-    uint32_t reserved[7];
+    uint32_t payload_size;
+    uint32_t payload_crc32;
+    uint32_t reserved[5];
 };
 
 static_assert(sizeof(struct dfu_app_header) == DFU_HEADER_SIZE,

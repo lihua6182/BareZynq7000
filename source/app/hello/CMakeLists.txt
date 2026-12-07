@@ -1,13 +1,9 @@
-add_executable(hello)
-
-target_sources(hello
-    PRIVATE
-    main.c
-)
+add_executable(hello main.c)
 
 target_link_libraries(hello
     PRIVATE
     board
+    board_bitstream
     runtime
     soc
     driver

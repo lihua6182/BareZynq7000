@@ -21,8 +21,18 @@ target_link_libraries(board
     platform
 )
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/board_pl_bitstream.c")
-    target_sources(board INTERFACE board_pl_bitstream.c)
-else()
-    message(WARNING "board_pl_bitstream.c missing: run the Bitstream task")
-endif()
+set(BAREZYNQ_BITSTREAM "${CMAKE_CURRENT_SOURCE_DIR}/bitstream.bin" CACHE FILEPATH
+    "PL bitstream to embed in PL-enabled firmware")
+set(converter "${PROJECT_SOURCE_DIR}/tools/convert_bitstream.py")
+set(bitstream_c "${CMAKE_CURRENT_BINARY_DIR}/generated/board_pl_bitstream.c")
+set(bitstream_h "${CMAKE_CURRENT_BINARY_DIR}/generated/board_pl_bitstream.h")
+add_custom_command(
+    OUTPUT "${bitstream_c}" "${bitstream_h}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/generated"
+    COMMAND "${Python3_EXECUTABLE}" "${converter}" "${BAREZYNQ_BITSTREAM}" "${bitstream_c}" "${bitstream_h}"
+    DEPENDS "${converter}" "${BAREZYNQ_BITSTREAM}"
+    VERBATIM
+)
+add_library(board_bitstream STATIC EXCLUDE_FROM_ALL "${bitstream_c}")
+target_link_libraries(board_bitstream PRIVATE platform)
+target_include_directories(board_bitstream INTERFACE "${CMAKE_CURRENT_BINARY_DIR}")

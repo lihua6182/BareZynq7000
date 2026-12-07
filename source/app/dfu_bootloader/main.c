@@ -5,29 +5,6 @@
 #include "dfu.h"
 #include "usbd_core.h"
 #include "zynq_tick.h"
-#include "zynq_usb.h"
-
-static bool dfu_usb_phy_wait_ok(void) {
-    int st = -1;
-    int i;
-
-    for (i = 0; i < 3; i++) {
-        st = usb_phy_detect(BOARD_USB);
-        if (st == 0) {
-            return true;
-        }
-        if (i < 2) {
-            usb_dc_init(0);
-        }
-    }
-
-    if (st == 1) {
-        printf("dfu: USB PHY responded with unexpected VID\n");
-    } else {
-        printf("dfu: USB ULPI no response\n");
-    }
-    return false;
-}
 
 int main(void) {
     uint32_t t_led = 0U;
@@ -44,8 +21,8 @@ int main(void) {
                (unsigned long)DFU_APP_ADDR);
     }
 
-    if (dfu_init(0U, (uintptr_t)BOARD_USB) == 0) {
-        (void)dfu_usb_phy_wait_ok();
+    if (dfu_init(0U, (uintptr_t)BOARD_USB) != 0) {
+        printf("dfu: initialization failed\n");
     }
 
     for (;;) {

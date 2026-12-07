@@ -31,8 +31,3 @@ set(CMAKE_ASM_COMPILER "${SDK_TOOLCHAIN_PATH}/${TOOLCHAIN_PREFIX}gcc${TOOLCHAIN_
 set(CMAKE_C_COMPILER   "${SDK_TOOLCHAIN_PATH}/${TOOLCHAIN_PREFIX}gcc${TOOLCHAIN_EXT}")
 set(CMAKE_OBJCOPY      "${SDK_TOOLCHAIN_PATH}/${TOOLCHAIN_PREFIX}objcopy${TOOLCHAIN_EXT}")
 set(CMAKE_SIZE         "${SDK_TOOLCHAIN_PATH}/${TOOLCHAIN_PREFIX}size${TOOLCHAIN_EXT}")
-
-set(CMAKE_C_FLAGS_DEBUG     "-Og -g -ggdb3"           CACHE STRING "C compiler flags, debug"     FORCE)
-set(CMAKE_C_FLAGS_RELEASE   "-O2 -g -ggdb3 -DNDEBUG"  CACHE STRING "C compiler flags, release"   FORCE)
-set(CMAKE_ASM_FLAGS_DEBUG   "-g -ggdb3"               CACHE STRING "Assembler flags, debug"      FORCE)
-set(CMAKE_ASM_FLAGS_RELEASE "-g -ggdb3 -DNDEBUG"      CACHE STRING "Assembler flags, release"    FORCE)

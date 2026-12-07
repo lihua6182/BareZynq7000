@@ -168,11 +168,22 @@ static void __chipidea_bus_reset(CHIPIDEA_TypeDef *ptr)
     }
 }
 
-static void chipidea_init(CHIPIDEA_TypeDef *ptr)
+static int chipidea_reset(CHIPIDEA_TypeDef *ptr)
+{
+    ptr->USBCMD |= USB_USBCMD_RST_MASK;
+    for (uint32_t poll = 0; poll < 1000000U; poll++) {
+        if (!USB_USBCMD_RST_GET(ptr->USBCMD)) {
+            return 0;
+        }
+    }
+    return -USB_ERR_TIMEOUT;
+}
+
+static int chipidea_init(CHIPIDEA_TypeDef *ptr)
 {
     /* Reset controller */
-    ptr->USBCMD |= USB_USBCMD_RST_MASK;
-    while (USB_USBCMD_RST_GET(ptr->USBCMD)) {
+    if (chipidea_reset(ptr) != 0) {
+        return -USB_ERR_TIMEOUT;
     }
 
     /* Set mode to device, must be set immediately after reset */
@@ -203,16 +214,17 @@ static void chipidea_init(CHIPIDEA_TypeDef *ptr)
     /* Upstream asserts OTGSC VD (VBUS discharge) here for HPM's OTG scenario.
      * Dropped for Zynq: a B-peripheral must not pull VBUS down -- if the
      * board wires the PHY discharge switch to VBUS it fights the host. */
+    return 0;
 }
 
-static void chipidea_deinit(CHIPIDEA_TypeDef *ptr)
+static int chipidea_deinit(CHIPIDEA_TypeDef *ptr)
 {
     /* Stop */
     ptr->USBCMD &= ~USB_USBCMD_RS_MASK;
 
     /* Reset controller */
-    ptr->USBCMD |= USB_USBCMD_RST_MASK;
-    while (USB_USBCMD_RST_GET(ptr->USBCMD)) {
+    if (chipidea_reset(ptr) != 0) {
+        return -USB_ERR_TIMEOUT;
     }
 
     /* Reset endpoint list address register */
@@ -223,6 +235,7 @@ static void chipidea_deinit(CHIPIDEA_TypeDef *ptr)
 
     /* Reset interrupt enable register */
     ptr->USBINTR = 0;
+    return 0;
 }
 
 /*---------------------------------------------------------------------
@@ -448,6 +461,11 @@ __WEAK void usb_dc_low_level_init(uint8_t busid)
 {
 }
 
+__WEAK int usb_dc_check_phy(uint8_t busid)
+{
+    return 0;
+}
+
 __WEAK void usb_dc_low_level_deinit(uint8_t busid)
 {
 }
@@ -458,13 +476,26 @@ int usb_dc_init(uint8_t busid)
     int_mask = (USB_USBINTR_UE_MASK | USB_USBINTR_UEE_MASK | USB_USBINTR_SLE_MASK |
                 USB_USBINTR_PCE_MASK | USB_USBINTR_URE_MASK);
 
-    usb_dc_low_level_init(busid);
+    int rc;
+    for (unsigned attempt = 0; attempt < 3; attempt++) {
+        usb_dc_low_level_init(busid);
+        rc = chipidea_init(USB_OTG_DEV);
+        if (rc == 0) {
+            rc = usb_dc_check_phy(busid);
+        }
+        if (rc == 0) {
+            break;
+        }
+        usb_dc_low_level_deinit(busid);
+    }
+    if (rc != 0) {
+        return rc;
+    }
 
     memset(&g_chipidea_udc[busid], 0, sizeof(struct chipidea_udc));
     g_chipidea_udc[busid].dcd_data = g_dcd_data[busid];
     memset(g_chipidea_udc[busid].dcd_data, 0, sizeof(dcd_data_t));
 
-    chipidea_init(USB_OTG_DEV);
 
     /* Set endpoint list address */
     USB_OTG_DEV->ENDPTLISTADDR = ((uint32_t)g_chipidea_udc[busid].dcd_data->qhd) & USB_ENDPTLISTADDR_EPBASE_MASK;
@@ -486,7 +517,10 @@ int usb_dc_init(uint8_t busid)
 
 int usb_dc_deinit(uint8_t busid)
 {
-    chipidea_deinit(USB_OTG_DEV);
+    if (chipidea_deinit(USB_OTG_DEV) != 0) {
+        usb_dc_low_level_deinit(busid);
+        return -USB_ERR_TIMEOUT;
+    }
 
     for (uint32_t i = 0; i < CONFIG_USBDEV_EP_NUM; i++) {
         chipidea_edpt_close(USB_OTG_DEV, (i | 0x80));

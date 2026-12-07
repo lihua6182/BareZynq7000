@@ -1,13 +1,9 @@
-add_executable(usb_cdc_speed_test)
-
-target_sources(usb_cdc_speed_test
-    PRIVATE
-    main.c
-)
+add_executable(usb_cdc_speed_test main.c)
 
 target_link_libraries(usb_cdc_speed_test
     PRIVATE
     board
+    board_bitstream
     runtime
     soc
     driver

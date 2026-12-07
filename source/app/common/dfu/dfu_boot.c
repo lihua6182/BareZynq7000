@@ -2,6 +2,7 @@
 
 #include "zynq_cache.h"
 #include "zynq_soc.h"
+#include "zynq_qspi.h"
 
 /* SLCR.REBOOT_STATUS[31:24] persists across PSS_RST_CTRL soft resets. */
 #define DFU_TRIGGER_MAGIC (0xDFU)
@@ -44,17 +45,31 @@ void dfu_reboot_to_dfu(void) {
 }
 
 bool dfu_app_is_valid(void) {
-    uint32_t magic;
-    uint32_t vec0;
-
-    cache_invalidate((const void*)(uintptr_t)DFU_APP_ADDR,
-                     DFU_HEADER_SIZE + 32U);
-    magic = *(volatile const uint32_t*)(uintptr_t)DFU_APP_ADDR;
-    vec0 = *(volatile const uint32_t*)(uintptr_t)(DFU_APP_ADDR +
-                                                  DFU_HEADER_SIZE);
-
-    return (magic == DFU_APP_MAGIC) &&
-           ((vec0 & ARM_BRANCH_OPCODE_MASK) == ARM_BRANCH_OPCODE);
+    const struct dfu_app_header* header = (const void*)(uintptr_t)DFU_APP_ADDR;
+    const uint8_t* payload = (const void*)(header + 1);
+    struct qspi_flash_info flash;
+    if (qspi_flash_probe(&flash) != 0 ||
+        flash.size <= DFU_APP_OFFSET + DFU_HEADER_SIZE) {
+        return false;
+    }
+    cache_invalidate(header, sizeof(*header));
+    uint32_t size = header->payload_size;
+    if (header->magic != DFU_APP_MAGIC || size < 32U ||
+        size > flash.size - DFU_APP_OFFSET - DFU_HEADER_SIZE) {
+        return false;
+    }
+    cache_invalidate(payload, size);
+    if ((*(const uint32_t*)payload & ARM_BRANCH_OPCODE_MASK) != ARM_BRANCH_OPCODE) {
+        return false;
+    }
+    uint32_t crc = UINT32_MAX;
+    for (uint32_t i = 0; i < size; i++) {
+        crc ^= payload[i];
+        for (unsigned bit = 0; bit < 8; bit++) {
+            crc = (crc >> 1) ^ ((0U - (crc & 1U)) & 0xEDB88320U);
+        }
+    }
+    return ~crc == header->payload_crc32;
 }
 
 void dfu_jump_to_app(void) {

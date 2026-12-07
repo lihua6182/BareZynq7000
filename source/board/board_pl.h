@@ -3,8 +3,6 @@
 
 #include <stdint.h>
 
-#include <stdint.h>
-
 enum pl_status {
     PL_OK = 0,
     PL_ERR_SRC_ALIGN,

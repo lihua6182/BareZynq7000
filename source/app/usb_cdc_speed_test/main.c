@@ -6,7 +6,6 @@
 #include "usbd_core.h"
 #include "zynq_soc.h"
 #include "zynq_tick.h"
-#include "zynq_usb.h"
 
 #define CDC_IN_EP  0x81
 #define CDC_OUT_EP 0x02
@@ -152,34 +151,13 @@ static struct usbd_interface intf1;
  *        时钟、GIC) 由钩子 usb_dc_low_level_init() 一并拉起。
  * @note  依赖 tick 已在跑 (PHY 复位延迟用 tick_mdelay)。
  */
-static void cdc_speed_test_init(void) {
+static int cdc_speed_test_init(void) {
     usbd_desc_register(0, &cdc_descriptor);
     usbd_add_interface(0, usbd_cdc_acm_init_intf(0, &intf0));
     usbd_add_interface(0, usbd_cdc_acm_init_intf(0, &intf1));
     usbd_add_endpoint(0, &cdc_out_ep);
     usbd_add_endpoint(0, &cdc_in_ep);
-    usbd_initialize(0, (uintptr_t)BOARD_USB, usbd_event_handler);
-}
-
-static bool usb_phy_wait_ok(void) {
-    int st;
-    int i;
-
-    for (i = 0; i < 3; i++) {
-        st = usb_phy_detect(BOARD_USB);
-        if (st == 0) {
-            return true;
-        }
-        if (i < 2) {
-            usb_dc_init(0);
-        }
-    }
-    if (st == 1) {
-        printf("usb: PHY 应答但 VID 非 0424 -> 查 PHY 型号/ULPI 连线\n");
-    } else {
-        printf("usb: ULPI 无应答 -> 查 PHY 供电/晶振/60MHz/复位脚\n");
-    }
-    return false;
+    return usbd_initialize(0, (uintptr_t)BOARD_USB, usbd_event_handler);
 }
 
 /**
@@ -213,8 +191,9 @@ int main(void) {
     printf("cdc speed test: console up, usb1 ULPI MIO40-51\n");
 
     memset(cdc_write_buf, 'U', sizeof(cdc_write_buf)); /* 上行图案, 内容无关 */
-    cdc_speed_test_init();
-    (void)usb_phy_wait_ok();
+    if (cdc_speed_test_init() != 0) {
+        printf("cdc: USB initialization failed\n");
+    }
 
     /* 纯轮询: 续写检查每圈都跑 (上行测速要压满 IN 管道), LED/报告按 tick 分频。
      */

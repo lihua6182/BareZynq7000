@@ -368,6 +368,5 @@ int dfu_init(uint8_t busid, uintptr_t reg_base) {
 
     usbd_desc_register(busid, &dfu_descriptor);
     usbd_add_interface(busid, usbd_dfu_init_intf(busid, &dfu_intf));
-    usbd_initialize(busid, reg_base, dfu_usb_event_handler);
-    return 0;
+    return usbd_initialize(busid, reg_base, dfu_usb_event_handler);
 }
