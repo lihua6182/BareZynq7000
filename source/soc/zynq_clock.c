@@ -95,17 +95,19 @@ void clock_freqs_get(struct clock_freqs* freqs) {
     freqs->smc_ref = freqs->cpu_1x;
 }
 
-static volatile uint32_t* fclk_reg(uint32_t fclk) {
-    switch (fclk) {
-        case 0U:
-            return &slcr->fpga0_clk_ctrl;
-        case 1U:
-            return &slcr->fpga1_clk_ctrl;
-        case 2U:
-            return &slcr->fpga2_clk_ctrl;
-        default:
-            return &slcr->fpga3_clk_ctrl;
-    }
+static const struct {
+    volatile uint32_t* control;
+    volatile uint32_t* last_count;
+} fclk_regs[] = {
+    {&slcr->fpga0_clk_ctrl, &slcr->fpga0_thr_cnt},
+    {&slcr->fpga1_clk_ctrl, &slcr->fpga1_thr_cnt},
+    {&slcr->fpga2_clk_ctrl, &slcr->fpga2_thr_cnt},
+    {&slcr->fpga3_clk_ctrl, &slcr->fpga3_thr_cnt},
+};
+
+static void fclk_gate_set(enum fclk fclk, bool enable) {
+    volatile uint32_t* count = fclk_regs[fclk].last_count;
+    *count = (*count & ~0xFFFFU) | (enable ? 0U : 1U);
 }
 
 bool clock_fclk_config(enum fclk fclk, enum fclk_src src, uint32_t div0,
@@ -120,33 +122,24 @@ bool clock_fclk_config(enum fclk fclk, enum fclk_src src, uint32_t div0,
         return false;
     }
 
-    clk_ctrl = fclk_reg((uint32_t)fclk);
+    clk_ctrl = fclk_regs[fclk].control;
 
     slcr->unlock = SLCR_UNLOCK_KEY;
-    value = *clk_ctrl & ~((0x3FU << 8) | (0x3FU << 20) | (0x3U << 4) | 0x1U);
-    value |= (div0 << 8) | (div1 << 20) | ((uint32_t)src << 4) |
-             (enable ? 0x1U : 0x0U);
+    value = *clk_ctrl & ~((0x3FU << 8) | (0x3FU << 20) | (0x3U << 4));
+    value |= (div0 << 8) | (div1 << 20) | ((uint32_t)src << 4);
     *clk_ctrl = value;
+    fclk_gate_set(fclk, enable);
     slcr->lock = SLCR_LOCK_KEY;
 
     return true;
 }
 
 void clock_fclk_enable(enum fclk fclk, bool enable) {
-    volatile uint32_t* clk_ctrl;
-    uint32_t value;
-
     if ((uint32_t)fclk > 3U) {
         return;
     }
-    clk_ctrl = fclk_reg((uint32_t)fclk);
-
     slcr->unlock = SLCR_UNLOCK_KEY;
-    value = *clk_ctrl & ~0x1U;
-    if (enable) {
-        value |= 0x1U;
-    }
-    *clk_ctrl = value;
+    fclk_gate_set(fclk, enable);
     slcr->lock = SLCR_LOCK_KEY;
 }
 
@@ -157,8 +150,8 @@ uint32_t clock_fclk_freq_get(enum fclk fclk) {
     if ((uint32_t)fclk > 3U) {
         return 0U;
     }
-    clk_ctrl = fclk_reg((uint32_t)fclk);
-    if ((*clk_ctrl & 0x1U) == 0U) {
+    clk_ctrl = fclk_regs[fclk].control;
+    if ((*fclk_regs[fclk].last_count & 0xFFFFU) != 0U) {
         return 0U;
     }
 

@@ -1,6 +1,9 @@
 add_executable(dfu_bootloader main.c dfu.c)
 
-target_compile_definitions(dfu_bootloader PRIVATE BOARD_PL_ENABLE=0)
+target_compile_definitions(dfu_bootloader
+    PRIVATE
+    BOARD_PL_ENABLE=0
+)
 
 target_link_libraries(dfu_bootloader
     PRIVATE

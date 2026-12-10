@@ -1,5 +1,8 @@
 ENTRY(reset_handler)
 
+NOCROSSREFS_TO(.text .fast)
+NOCROSSREFS_TO(.rodata .fast)
+
 __boot_header_size__ = 0x8C0;
 
 MEMORY

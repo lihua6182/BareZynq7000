@@ -1,26 +1,30 @@
 #include "zynq_qspi.h"
 
 #include <stddef.h>
+#include <string.h>
 
-#include "zynq_cache.h"
-#include "zynq_common.h"
 #include "regs/base.h"
 #include "regs/qspi.h"
 #include "regs/slcr.h"
+#include "zynq_cache.h"
+#include "zynq_common.h"
 
-#define QSPI_CMD_WREN      (0x06U)
-#define QSPI_CMD_RDSR      (0x05U)
-#define QSPI_CMD_RDID      (0x9FU)
-#define QSPI_CMD_PP        (0x02U)
-#define QSPI_CMD_SE_4K     (0x20U)
-#define QSPI_CMD_BE_64K    (0xD8U)
+#define QSPI_CMD_WREN   (0x06U)
+#define QSPI_CMD_RDSR   (0x05U)
+#define QSPI_CMD_RDID   (0x9FU)
+#define QSPI_CMD_PP     (0x02U)
+#define QSPI_CMD_SE_4K  (0x20U)
+#define QSPI_CMD_BE_64K (0xD8U)
 
-#define QSPI_SR_WIP        (0x01U)
+#define QSPI_SR_WEL (0x02U)
+#define QSPI_SR_WIP (0x01U)
 
-#define QSPI_IO_PRESC_DIV8 (2U) /* IO PLL/5 = 200 MHz -> 25 MHz direct sample */
+#define QSPI_IO_PRESC_DIV8 (2U)
+#define QSPI_REF_DIV_Pos   (8U)
+#define QSPI_REF_DIV_Msk   (0x3FU << QSPI_REF_DIV_Pos)
+#define QSPI_IO_REF_DIV    (5U)
 #define QSPI_BURST_WORDS   (32U)
 #define QSPI_FIFO_POLL     (1000000U)
-#define QSPI_WIP_POLL      (1000000U)
 #define QSPI_WIP_LOOPS     (2000U)
 
 #define QSPI_RUN_IN_OCM __attribute__((section(".fast"), noinline))
@@ -32,13 +36,15 @@
 #define QSPI_STEP_WIP  (4)
 
 struct qspi_saved_state {
+    uint32_t clk_ctrl;
     uint32_t cr;
     uint32_t lqspi_cr;
     uint32_t lpbk;
     uint32_t ier;
+    uint32_t txwr;
+    uint32_t rxwr;
 };
 
-/* Bounded by the probed size: a wrapped address could erase the bootloader. */
 static uint32_t qspi_flash_bytes;
 
 static bool qspi_flash_in_range(uint32_t offset, uint32_t len) {
@@ -49,11 +55,14 @@ static bool qspi_flash_in_range(uint32_t offset, uint32_t len) {
 QSPI_INLINE uint32_t qspi_irq_save(void) {
     uint32_t cpsr;
 
-    asm volatile("mrs %0, cpsr\n\tcpsid i" : "=r"(cpsr) : : "memory");
+    asm volatile("mrs %0, cpsr\n\tcpsid if" : "=r"(cpsr) : : "memory");
     return cpsr;
 }
 
 QSPI_INLINE void qspi_irq_restore(uint32_t cpsr) {
+    if ((cpsr & 0x40U) == 0U) {
+        asm volatile("cpsie f" ::: "memory");
+    }
     if ((cpsr & 0x80U) == 0U) {
         asm volatile("cpsie i" ::: "memory");
     }
@@ -70,16 +79,35 @@ QSPI_INLINE void qspi_io_drain_rx(void) {
     }
 }
 
+/* Called only from OCM, with IRQ/FIQ masked and the controller disabled.
+ * UG585 clock dividers support glitch-free dynamic divisor changes; keep the
+ * PLL source and clock gate unchanged. No controller reset is needed here.
+ */
+QSPI_INLINE void qspi_ref_clock_set(uint32_t clk_ctrl) {
+    if (slcr->lqspi_clk_ctrl != clk_ctrl) {
+        slcr->unlock = SLCR_UNLOCK_KEY;
+        slcr->lqspi_clk_ctrl = clk_ctrl;
+        (void)slcr->lqspi_clk_ctrl;
+        dsb();
+        slcr->lock = SLCR_LOCK_KEY;
+        dsb();
+    }
+}
+
 QSPI_INLINE void qspi_io_enter(struct qspi_saved_state* st) {
     uint32_t io_cr;
+    uint32_t io_clk_ctrl;
 
     dsb();
     isb();
 
+    st->clk_ctrl = slcr->lqspi_clk_ctrl;
     st->cr = qspi->cr;
     st->lqspi_cr = qspi->lqspi_cr;
     st->lpbk = qspi->lpbk_dly_adj;
     st->ier = qspi->imr;
+    st->txwr = qspi->txwr;
+    st->rxwr = qspi->rxwr;
 
     qspi->lqspi_cr = st->lqspi_cr & ~QSPI_LQSPI_CR_LINEAR_Msk;
     qspi_io_drain_rx();
@@ -88,11 +116,25 @@ QSPI_INLINE void qspi_io_enter(struct qspi_saved_state* st) {
     qspi->idr = QSPI_IXR_DISABLE_ALL;
     qspi->sr = QSPI_IXR_DISABLE_ALL;
     qspi->lqspi_cr = 0U;
+    dsb();
+
+    /* soc_init selects IO_PLL (~1 GHz). IO mode requires QSPI_REF_CLK >
+     * CPU_1x (up to ~167 MHz). The 50 MHz XIP setup uses IO_PLL / 10
+     * with /2 baud and loopback; temporarily use /5 here, then /8 baud
+     * without loopback for ~25 MHz IO. Preserve faster reference clocks.
+     */
+    io_clk_ctrl = st->clk_ctrl;
+    if (((io_clk_ctrl & QSPI_REF_DIV_Msk) >> QSPI_REF_DIV_Pos) >
+        QSPI_IO_REF_DIV) {
+        io_clk_ctrl = (io_clk_ctrl & ~QSPI_REF_DIV_Msk) |
+                      (QSPI_IO_REF_DIV << QSPI_REF_DIV_Pos);
+    }
+    qspi_ref_clock_set(io_clk_ctrl);
 
     io_cr = st->cr;
-    io_cr &= ~(QSPI_CR_PRESC_Msk | QSPI_CR_CPOL_Msk | QSPI_CR_CPHA_Msk |
-               QSPI_CR_MANSTRTEN_Msk | QSPI_CR_MANSTRT_Msk |
-               QSPI_CR_ENDIAN_Msk);
+    io_cr &=
+        ~(QSPI_CR_PRESC_Msk | QSPI_CR_CPOL_Msk | QSPI_CR_CPHA_Msk |
+          QSPI_CR_MANSTRTEN_Msk | QSPI_CR_MANSTRT_Msk | QSPI_CR_ENDIAN_Msk);
     io_cr |= QSPI_CR_IFMODE_Msk | QSPI_CR_HOLD_B_Msk | QSPI_CR_SSFORCE_Msk |
              QSPI_CR_SSCTRL_Msk | QSPI_CR_FWIDTH_Msk |
              (QSPI_IO_PRESC_DIV8 << QSPI_CR_PRESC_Pos) | QSPI_CR_MSTREN_Msk;
@@ -112,10 +154,14 @@ QSPI_INLINE void qspi_io_exit(const struct qspi_saved_state* st) {
     qspi_io_drain_rx();
 
     qspi->er = 0U;
+    dsb();
+    qspi_ref_clock_set(st->clk_ctrl);
     qspi->cr = st->cr;
     qspi->lpbk_dly_adj = st->lpbk;
     qspi->lqspi_cr = st->lqspi_cr;
     qspi->sr = QSPI_IXR_DISABLE_ALL;
+    qspi->txwr = st->txwr;
+    qspi->rxwr = st->rxwr;
     qspi->ier = st->ier;
     qspi->er = QSPI_ER_ENABLE_Msk;
 
@@ -244,42 +290,70 @@ QSPI_INLINE int qspi_io_xfer(const uint8_t* tx, uint8_t* rx, uint32_t len) {
     return 0;
 }
 
-QSPI_INLINE int qspi_io_wren(void) {
-    uint8_t cmd = QSPI_CMD_WREN;
-    int rc;
+static QSPI_RUN_IN_OCM void qspi_io_resync(void) {
+    uint32_t cr = qspi->cr | QSPI_CR_SSCTRL_Msk;
+    qspi->er = 0U;
+    slcr->unlock = SLCR_UNLOCK_KEY;
+    slcr->lqspi_rst_ctrl = 3U;
+    dsb();
+    slcr->lqspi_rst_ctrl = 0U;
+    delay_loops(100U);
+    slcr->lock = SLCR_LOCK_KEY;
+    qspi->lqspi_cr = 0U;
+    qspi->cr = cr;
+    qspi->lpbk_dly_adj = 0U;
+    qspi->txwr = 1U;
+    qspi->rxwr = 1U;
+    qspi->er = QSPI_ER_ENABLE_Msk;
+    dsb();
+}
 
+static QSPI_RUN_IN_OCM int qspi_read_status(uint8_t* status) {
+    uint8_t tx[2] = {QSPI_CMD_RDSR, 0xFFU};
+    uint8_t rx[2];
     qspi_io_cs_low();
-    rc = qspi_io_xfer(&cmd, NULL, 1U);
+    int rc = qspi_io_xfer(tx, rx, sizeof(tx));
     qspi_io_cs_high();
+    if (rc == 0) {
+        *status = rx[1];
+    } else {
+        qspi_io_resync();
+    }
     return rc;
 }
 
-QSPI_INLINE int qspi_io_wait_wip(void) {
-    uint32_t i;
+static QSPI_RUN_IN_OCM int qspi_io_wren(void) {
+    uint8_t cmd = QSPI_CMD_WREN;
+    uint8_t status;
+    qspi_io_cs_low();
+    int rc = qspi_io_xfer(&cmd, NULL, 1U);
+    qspi_io_cs_high();
+    if (rc != 0) {
+        qspi_io_resync();
+        return -QSPI_STEP_WREN;
+    }
+    if (qspi_read_status(&status) != 0 ||
+        (status & (QSPI_SR_WIP | QSPI_SR_WEL)) != QSPI_SR_WEL) {
+        return -QSPI_STEP_WREN;
+    }
+    return 0;
+}
 
-    for (i = 0U; i < QSPI_WIP_POLL; i++) {
-        uint8_t tx[2];
-        uint8_t rx[2];
-
-        tx[0] = QSPI_CMD_RDSR;
-        tx[1] = 0xFFU;
-        rx[0] = 0U;
-        rx[1] = 0U;
-
-        qspi_io_cs_low();
-        if (qspi_io_xfer(tx, rx, 2U) != 0) {
-            qspi_io_cs_high();
-            return -1;
-        }
-        qspi_io_cs_high();
-
-        if ((rx[1] & QSPI_SR_WIP) == 0U) {
-            return 0;
+static QSPI_RUN_IN_OCM int qspi_wait_readable(int rc) {
+    if (rc != 0) {
+        qspi_io_resync();
+    }
+    for (;;) {
+        uint8_t status;
+        if (qspi_read_status(&status) == 0) {
+            if ((status & QSPI_SR_WIP) == 0U) {
+                return rc;
+            }
+        } else {
+            rc = -QSPI_STEP_WIP;
         }
         delay_loops(QSPI_WIP_LOOPS);
     }
-
-    return -1;
 }
 
 static QSPI_RUN_IN_OCM int qspi_ocm_read_id(uint8_t id[3]) {
@@ -300,6 +374,9 @@ static QSPI_RUN_IN_OCM int qspi_ocm_read_id(uint8_t id[3]) {
     qspi_io_cs_low();
     rc = qspi_io_xfer(tx, rx, 4U);
     qspi_io_cs_high();
+    if (rc != 0) {
+        qspi_io_resync();
+    }
 
     qspi_io_exit(&st);
     qspi_irq_restore(cpsr);
@@ -334,14 +411,7 @@ static QSPI_RUN_IN_OCM int qspi_ocm_erase(uint8_t cmd, uint32_t offset) {
         if (rc != 0) {
             rc = -QSPI_STEP_CMD;
         }
-    } else {
-        rc = -QSPI_STEP_WREN;
-    }
-    if (rc == 0) {
-        rc = qspi_io_wait_wip();
-        if (rc != 0) {
-            rc = -QSPI_STEP_WIP;
-        }
+        rc = qspi_wait_readable(rc);
     }
 
     qspi_io_exit(&st);
@@ -378,14 +448,7 @@ static QSPI_RUN_IN_OCM int qspi_ocm_program_page(uint32_t offset,
             rc = -QSPI_STEP_CMD;
         }
         qspi_io_cs_high();
-    } else {
-        rc = -QSPI_STEP_WREN;
-    }
-    if (rc == 0) {
-        rc = qspi_io_wait_wip();
-        if (rc != 0) {
-            rc = -QSPI_STEP_WIP;
-        }
+        rc = qspi_wait_readable(rc);
     }
 
     qspi_io_exit(&st);
@@ -395,16 +458,14 @@ static QSPI_RUN_IN_OCM int qspi_ocm_program_page(uint32_t offset,
 
 static void qspi_invalidate_xip(uint32_t offset, uint32_t len) {
     cache_invalidate((const void*)(uintptr_t)(LQSPI_BASE + offset), len);
-    asm volatile("mcr p15, 0, %0, c7, c5, 0" : : "r"(0U) : "memory");
-    asm volatile("mcr p15, 0, %0, c7, c5, 6" : : "r"(0U) : "memory");
-    dsb();
-    isb();
+    cache_invalidate_icache_all();
 }
 
 int qspi_flash_probe(struct qspi_flash_info* info) {
     uint8_t id[3];
     uint32_t size;
 
+    qspi_flash_bytes = 0U;
     if (info == NULL) {
         return -1;
     }
@@ -426,28 +487,31 @@ int qspi_flash_probe(struct qspi_flash_info* info) {
     return 0;
 }
 
-int qspi_flash_erase_sector(uint32_t offset) {
-    if (((offset & (QSPI_FLASH_SECTOR_SIZE - 1U)) != 0U) ||
-        !qspi_flash_in_range(offset, QSPI_FLASH_SECTOR_SIZE)) {
+static int qspi_erase(uint32_t offset, uint32_t size, uint8_t cmd) {
+    if (((offset & (size - 1U)) != 0U) || !qspi_flash_in_range(offset, size)) {
         return -1;
     }
-    if (qspi_ocm_erase(QSPI_CMD_SE_4K, offset) != 0) {
-        return -1;
+    int rc = qspi_ocm_erase(cmd, offset);
+    qspi_invalidate_xip(offset, size);
+    if (rc != 0) {
+        return rc;
     }
-    qspi_invalidate_xip(offset, QSPI_FLASH_SECTOR_SIZE);
+    const volatile uint32_t* words =
+        (const volatile uint32_t*)(uintptr_t)(LQSPI_BASE + offset);
+    for (uint32_t i = 0; i < size / sizeof(*words); i++) {
+        if (words[i] != UINT32_MAX) {
+            return -1;
+        }
+    }
     return 0;
 }
 
+int qspi_flash_erase_sector(uint32_t offset) {
+    return qspi_erase(offset, QSPI_FLASH_SECTOR_SIZE, QSPI_CMD_SE_4K);
+}
+
 int qspi_flash_erase_block(uint32_t offset) {
-    if (((offset & (QSPI_FLASH_BLOCK_SIZE - 1U)) != 0U) ||
-        !qspi_flash_in_range(offset, QSPI_FLASH_BLOCK_SIZE)) {
-        return -1;
-    }
-    if (qspi_ocm_erase(QSPI_CMD_BE_64K, offset) != 0) {
-        return -1;
-    }
-    qspi_invalidate_xip(offset, QSPI_FLASH_BLOCK_SIZE);
-    return 0;
+    return qspi_erase(offset, QSPI_FLASH_BLOCK_SIZE, QSPI_CMD_BE_64K);
 }
 
 int qspi_flash_program(uint32_t offset, const uint8_t* data, uint32_t len) {
@@ -457,7 +521,7 @@ int qspi_flash_program(uint32_t offset, const uint8_t* data, uint32_t len) {
         return -1;
     }
 
-    /* Split at page boundaries; no staging copy keeps the IRQ stack small. */
+    uint8_t page[QSPI_FLASH_PAGE_SIZE];
     while (done < len) {
         uint32_t cur = offset + done;
         uint32_t page_rem =
@@ -465,13 +529,18 @@ int qspi_flash_program(uint32_t offset, const uint8_t* data, uint32_t len) {
         uint32_t chunk = ((len - done) < page_rem) ? (len - done) : page_rem;
         int rc;
 
-        rc = qspi_ocm_program_page(cur, &data[done], chunk);
+        memcpy(page, &data[done], chunk);
+        rc = qspi_ocm_program_page(cur, page, chunk);
+        qspi_invalidate_xip(cur, chunk);
         if (rc != 0) {
             return rc;
+        }
+        if (memcmp(page, (const void*)(uintptr_t)(LQSPI_BASE + cur), chunk) !=
+            0) {
+            return -QSPI_STEP_DATA;
         }
         done += chunk;
     }
 
-    qspi_invalidate_xip(offset, len);
     return 0;
 }

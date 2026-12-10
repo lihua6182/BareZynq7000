@@ -34,7 +34,7 @@ function(barezynq_add_firmware TARGET LINKER_SCRIPT)
         COMMAND "${CMAKE_OBJCOPY}" "-O" "binary"
             "$<TARGET_FILE:${TARGET}>"
             "$<TARGET_FILE_DIR:${TARGET}>/${TARGET}.bin"
-        COMMAND "${CMAKE_OBJCOPY}" "-O" "ihex"
+        COMMAND "${CMAKE_OBJCOPY}" "--gap-fill" "0" "-O" "ihex"
             "$<TARGET_FILE:${TARGET}>"
             "$<TARGET_FILE_DIR:${TARGET}>/${TARGET}.hex"
         BYPRODUCTS "${TARGET}.bin" "${TARGET}.hex"

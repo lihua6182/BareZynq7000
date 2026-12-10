@@ -3,12 +3,12 @@
 #include <stdio.h>
 
 #include "board_rtt.h"
+#include "regs/devcfg.h"
+#include "regs/qspi.h"
 #include "zynq_clock.h"
 #include "zynq_irq.h"
 #include "zynq_mio.h"
 #include "zynq_tick.h"
-#include "regs/devcfg.h"
-#include "regs/qspi.h"
 #if BOARD_PL_ENABLE
 #include "generated/board_pl_bitstream.h"
 #endif
@@ -102,7 +102,6 @@ void board_init(void) {
     tick_start();
 
     board_rtt_init();
-    board_print_banner();
     board_print_clocks();
     board_led_init();
 #if BOARD_PL_ENABLE

@@ -29,27 +29,24 @@ static uint32_t mmu_table[MMU_TABLE_ENTRIES]
 
 #define PLL_LOCK_POLL_LIMIT (100000U)
 
+/* SCLK = 200 MHz / 2^(N+1): 0 = 100, 1 = 50, 2 = 25 */
 #ifndef QSPI_BAUD_DIV
-#define QSPI_BAUD_DIV \
-    (0U) /* SCLK = 200 MHz / 2^(N+1): 0 = 100, 1 = 50, 2 = 25 */
+#define QSPI_BAUD_DIV (0U)
 #endif
 
 static_assert(QSPI_BAUD_DIV <= QSPI_CR_PRESC_MAXIMUM,
               "QSPI baud divisor field is 3 bits");
 
-/* Prescaler comes from QSPI_BAUD_DIV. The other fields are the BootROM
- * flash-mode CR. */
-#define QSPI_CR_FIXED (0x800238C1U)
+#define QSPI_REF_DIV   ((QSPI_BAUD_DIV == 1U) ? 10U : 5U)
+#define QSPI_PRESCALER ((QSPI_BAUD_DIV == 1U) ? 0U : QSPI_BAUD_DIV)
+#define QSPI_CR_FIXED  (0x800238C1U)
 #define QSPI_CR                             \
     ((QSPI_CR_FIXED & ~QSPI_CR_PRESC_Msk) | \
-     (QSPI_BAUD_DIV << QSPI_CR_PRESC_Pos))
+     (QSPI_PRESCALER << QSPI_CR_PRESC_Pos))
 
-/* Above 40 MHz the controller samples on the MIO8 feedback clock. DLY0 and DLY1
- * stay 0. */
 #define QSPI_LPBK_DLY \
     ((QSPI_BAUD_DIV <= 1U) ? QSPI_LPBK_DLY_ADJ_USE_LPBK_Msk : 0U)
 
-/* Linear mode is off while these run, so the body cannot live in Flash. */
 #define RUN_IN_OCM __attribute__((section(".fast"), noinline))
 
 static inline uint32_t sctlr_read(void) {
@@ -129,12 +126,10 @@ static RUN_IN_OCM void qspi_reconfig(void) {
 
     slcr->unlock = SLCR_UNLOCK_KEY;
     if (QSPI_LPBK_DLY != 0U) {
-        /* Same VMODE as QSPI SCLK. Pull-up stays off; the pin only has a strap
-         * resistor. */
         slcr->mio_pin_08 =
             (slcr->mio_pin_06 & (7U << 9)) | MIO_PIN_OPT_LVL01_MUX;
     }
-    slcr->lqspi_clk_ctrl = (5U << 8) | (1U << 0); /* IO PLL/5 = 200 MHz Max */
+    slcr->lqspi_clk_ctrl = (QSPI_REF_DIV << 8) | (1U << 0);
 
     slcr->lqspi_rst_ctrl = (1U << 1) | (1U << 0);
     slcr->lqspi_rst_ctrl = 0U;
@@ -211,8 +206,6 @@ static RUN_IN_OCM bool sys_clock_init(void) {
     io_ctrl_orig = slcr->io_pll_ctrl;
     io_cfg_orig = slcr->io_pll_cfg;
 
-    /* Bypass first. Writing FBDIV on the PLL that is clocking the CPU glitches.
-     */
     slcr->arm_pll_ctrl = arm_ctrl_orig | (1U << 4);
 
     arm_ctrl = (arm_ctrl_orig & ~(0x7FU << 12)) | (40U << 12);

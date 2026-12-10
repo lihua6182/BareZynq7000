@@ -109,6 +109,7 @@ Finished:
         mrc     p15, 0, r0, c1, c0, 2
         orr     r0, r0, #(0xF << 20)
         mcr     p15, 0, r0, c1, c0, 2
+        isb
         mov     r0, #(1 << 30)
         vmsr    FPEXC, r0
 #endif
@@ -189,7 +190,6 @@ _start:
         cmp     r0, r1
         blo     .Lbss_zero
 
-        @ Unsigned subtraction gives the byte count even when the end wraps to zero.
         ldr     r0, =__no_cache_ram_start__
         ldr     r1, =__no_cache_ram_end__
         mov     r2, #0

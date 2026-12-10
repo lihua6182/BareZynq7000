@@ -8,9 +8,12 @@ static uint32_t cache_line_first(uintptr_t addr) {
     return (uint32_t)addr & ~(CACHE_LINE_BYTES - 1U);
 }
 
-static uint32_t cache_line_end(uintptr_t addr, size_t size) {
-    return (uint32_t)((addr + size + CACHE_LINE_BYTES - 1U) &
-                      ~(CACHE_LINE_BYTES - 1U));
+static uintptr_t cache_address(uintptr_t va) {
+    uint32_t section = va >> 20;
+    if (section == 0xFB0U || section == (OCM_NC_ALIAS_BASE >> 20)) {
+        return va & 0xFFFFFU;
+    }
+    return va;
 }
 
 static void cache_l1_clean_mva(void* va) {
@@ -23,49 +26,68 @@ static void cache_l1_invalidate_mva(void* va) {
     dmb();
 }
 
-static void cache_l1_lines(uintptr_t addr, uint32_t end, void (*op)(void*)) {
-    uint32_t p = cache_line_first(addr);
-
-    for (; p < end; p += CACHE_LINE_BYTES) {
-        op((void*)(uintptr_t)p);
+static void cache_l1_lines(uintptr_t first, uintptr_t last, void (*op)(void*)) {
+    for (uintptr_t line = first;; line += CACHE_LINE_BYTES) {
+        op((void*)cache_address(line));
+        if (line == last) {
+            break;
+        }
     }
     dsb();
 }
 
-static void cache_l2_lines(uintptr_t addr, uint32_t end,
+static void cache_l2_lines(uintptr_t first, uintptr_t last,
                            volatile uint32_t* reg) {
-    uint32_t p = cache_line_first(addr);
-
-    for (; p < end; p += CACHE_LINE_BYTES) {
-        *reg = p;
+    for (uintptr_t line = first;; line += CACHE_LINE_BYTES) {
+        *reg = cache_address(line);
+        if (line == last) {
+            break;
+        }
     }
     l2c->cache_sync = 0U;
     dsb();
 }
 
-void cache_clean(const void* addr, size_t size) {
-    if (size != 0U) {
-        uint32_t end = cache_line_end((uintptr_t)addr, size);
+static bool cache_range_valid(uintptr_t addr, size_t size) {
+    return size != 0U && size - 1U <= UINTPTR_MAX - addr;
+}
 
-        cache_l1_lines((uintptr_t)addr, end, cache_l1_clean_mva);
-        cache_l2_lines((uintptr_t)addr, end, &l2c->clean_line_pa);
+void cache_clean(const void* addr, size_t size) {
+    uintptr_t start = (uintptr_t)addr;
+    if (cache_range_valid(start, size)) {
+        uintptr_t first = cache_line_first(start);
+        uintptr_t last = cache_line_first(start + (size - 1U));
+        cache_l1_lines(first, last, cache_l1_clean_mva);
+        cache_l2_lines(first, last, &l2c->clean_line_pa);
     }
 }
 
 void cache_invalidate(const void* addr, size_t size) {
-    if (size != 0U) {
-        uint32_t end = cache_line_end((uintptr_t)addr, size);
-
-        cache_l1_lines((uintptr_t)addr, end, cache_l1_invalidate_mva);
-        cache_l2_lines((uintptr_t)addr, end, &l2c->inv_line_pa);
+    uintptr_t start = (uintptr_t)addr;
+    if (!cache_range_valid(start, size)) {
+        return;
     }
+    uintptr_t end = start + (size - 1U);
+    uintptr_t first = cache_line_first(start);
+    uintptr_t last = cache_line_first(end);
+
+    if (start != first) {
+        cache_clean((const void*)first, CACHE_LINE_BYTES);
+    }
+    if ((end - last != CACHE_LINE_BYTES - 1U) &&
+        (last != first || start == first)) {
+        cache_clean((const void*)last, CACHE_LINE_BYTES);
+    }
+    cache_l2_lines(first, last, &l2c->inv_line_pa);
+    cache_l1_lines(first, last, cache_l1_invalidate_mva);
 }
 
 void cache_clean_acp(const void* addr, size_t size) {
-    if (size != 0U) {
-        uint32_t end = cache_line_end((uintptr_t)addr, size);
-
-        cache_l1_lines((uintptr_t)addr, end, cache_l1_clean_mva);
+    uintptr_t start = (uintptr_t)addr;
+    if (cache_range_valid(start, size)) {
+        cache_l1_lines(cache_line_first(start),
+                       cache_line_first(start + (size - 1U)),
+                       cache_l1_clean_mva);
     }
 }
 
@@ -87,7 +109,7 @@ void cache_clean_inv_all(void) {
     line_shift = (ccsidr & 7U) + 4U;
     ways = ((ccsidr >> 3U) & 0x3FFU) + 1U;
     sets = ((ccsidr >> 13U) & 0x7FFFU) + 1U;
-    way_shift = (ways > 1U) ? (32U - (uint32_t)__builtin_clz(ways - 1U)) : 0U;
+    way_shift = (ways > 1U) ? (uint32_t)__builtin_clz(ways - 1U) : 0U;
 
     for (way = 0U; way < ways; way++) {
         for (set = 0U; set < sets; set++) {

@@ -17,11 +17,17 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
 
-static inline void dsb(void) { asm volatile("dsb" ::: "memory"); }
+static inline __attribute__((always_inline)) void dsb(void) {
+    asm volatile("dsb" ::: "memory");
+}
 
-static inline void isb(void) { asm volatile("isb" ::: "memory"); }
+static inline __attribute__((always_inline)) void isb(void) {
+    asm volatile("isb" ::: "memory");
+}
 
-static inline void dmb(void) { asm volatile("dmb" ::: "memory"); }
+static inline __attribute__((always_inline)) void dmb(void) {
+    asm volatile("dmb" ::: "memory");
+}
 
 static inline void __attribute__((always_inline)) delay_loops(uint32_t loops) {
     uint32_t i;

@@ -1,5 +1,8 @@
 ENTRY(reset_handler)
 
+NOCROSSREFS_TO(.text .fast)
+NOCROSSREFS_TO(.rodata .fast)
+
 __dfu_app_offset__  = 0x20000;
 __dfu_header_size__ = 0x20;
 
